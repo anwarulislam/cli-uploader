@@ -1,29 +1,31 @@
 # cli-uploader
 
-A local Bun and TypeScript CLI for uploading video files to YouTube. It can schedule publication, add captions, resume interrupted uploads and return structured results for an AI agent. YouTube is the only provider in v0.1. The renderer can be Hyperframes or any tool that exports a supported video file.
+A standalone Go CLI for uploading video files to YouTube. It can schedule publication, add captions, resume interrupted uploads and return structured results for an AI agent. YouTube is the only provider in v0.1. The renderer can be Hyperframes or any tool that exports a supported video file.
 
-## Try it offline
+## Install and preview
 
-Install [Bun](https://bun.sh) and FFmpeg with `ffprobe`. From the project root, run the following commands with a local video path.
+For a packaged download, extract the archive for your operating system and CPU. Put the single executable on PATH. On macOS and Linux, run these commands from the extracted directory.
 
 ```sh
-bun install --frozen-lockfile
-bun run check
-bun run build
+mkdir -p "$HOME/.local/bin"
+install -m 755 cli-uploader "$HOME/.local/bin/cli-uploader"
+export PATH="$HOME/.local/bin:$PATH"
+cli-uploader --version
+```
+
+On Windows, add the extracted directory to your user Path or run `./cli-uploader.exe` from that directory. The downloadable builds are unsigned. If your OS requires a signed app, build locally from reviewed source.
+
+To build from this repository, install Go 1.26 or newer. Run from the root on macOS or Linux.
+
+```sh
+go test ./...
+CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o dist/cli-uploader .
 ./dist/cli-uploader upload ./video.mp4 --metadata examples/cartoon.json --dry-run --json
 ```
 
-The preview reads the whole video for its SHA-256 digest and inspects the first video stream. It never starts OAuth, writes upload history or sends media. It cannot verify YouTube account limits, permissions or final processing.
+Replace `video.mp4` with your local video. The preview reads container metadata and hashes the file offline. It never opens the account database or sends media. Built-in readers inspect common track headers without decoding every frame. Duration can be zero for streams without a duration header.
 
-To make the command available from other directories, put the executable on your PATH. For a first install on macOS with Bun on PATH, use the following commands. The skill is optional.
-
-```sh
-install -m 755 dist/cli-uploader "$HOME/.bun/bin/cli-uploader"
-mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills"
-cp -R skills/cli-uploader "${CODEX_HOME:-$HOME/.codex}/skills/"
-```
-
-For development, `bun src/cli.ts --help` runs the current source. Rebuild and replace the installed binary after code changes.
+To use the optional agent skill, copy `skills/cli-uploader` into your Codex skills folder. The CLI must be on PATH. Keep a single installed version and avoid running the old Bun client alongside it because the two use different locking mechanisms.
 
 ## Connect a YouTube channel
 
@@ -40,7 +42,7 @@ cli-uploader doctor --account cartoons --online --json
 
 The default alias is `default`. Each account has a fixed channel ID. Choose a different alias for another channel. The CLI uses [desktop OAuth with PKCE](https://developers.google.com/identity/protocols/oauth2/native-app) and a short-lived callback on 127.0.0.1. It requests `youtube.upload` and `youtube.readonly`. Optional [caption uploads](https://developers.google.com/youtube/v3/docs/captions/insert) also require `youtube.force-ssl`, a broader permission. Reauthorize with `--captions` to add that capability.
 
-The desktop client credentials and refresh token are saved with [Bun.secrets](https://bun.sh/docs/runtime/secrets), which uses macOS Keychain on Mac. The original JSON stays where you downloaded it. `accounts remove cartoons` forgets the local credentials and alias and keeps upload history. To revoke the Google grant, use your Google Account's connected apps settings.
+The desktop client credentials and refresh token are saved with the OS credential store. Sign-in needs a local browser and macOS Keychain, Windows Credential Manager or an unlocked Linux Secret Service session. Headless systems without a credential store can still preview offline. The original JSON stays where you downloaded it. `accounts remove cartoons` forgets the local credentials and alias and keeps upload history. To revoke the Google grant, use your Google Account's connected apps settings.
 
 ## Upload
 
@@ -81,7 +83,6 @@ The file hash and YouTube channel ID identify a job. Local SQLite state lives in
 
 ## Development
 
-`src/plan.ts` validates inputs. `src/auth.ts` handles Google sign-in. `src/state.ts` owns durable job and account records. `src/providers/youtube.ts` handles HTTP requests. `src/publish.ts` coordinates video and caption results. To add a provider, implement its authentication, media limits and publishing behavior before enabling it in CLI validation.
+The CLI uses Cobra. `plan.go` and `internal/media` validate inputs. `auth.go` manages Google OAuth and the credential store. `state.go` owns SQLite history and OS file locks. `youtube.go` implements publication. Keep future providers' authentication and media rules separate.
 
-Tests use generated media, temporary databases, injected responses and loopback HTTP. They require FFmpeg and ffprobe. They do not use a live Google account or send media to YouTube.
-
+Run `go test ./...` and `go vet ./...`. Tests use tiny video fixtures, temporary databases, mock credentials and local HTTP servers. They require no live account.
