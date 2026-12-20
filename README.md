@@ -1,0 +1,87 @@
+# cli-uploader
+
+A local Bun and TypeScript CLI for uploading video files to YouTube. It can schedule publication, add captions, resume interrupted uploads and return structured results for an AI agent. YouTube is the only provider in v0.1. The renderer can be Hyperframes or any tool that exports a supported video file.
+
+## Try it offline
+
+Install [Bun](https://bun.sh) and FFmpeg with `ffprobe`. From the project root, run the following commands with a local video path.
+
+```sh
+bun install --frozen-lockfile
+bun run check
+bun run build
+./dist/cli-uploader upload ./video.mp4 --metadata examples/cartoon.json --dry-run --json
+```
+
+The preview reads the whole video for its SHA-256 digest and inspects the first video stream. It never starts OAuth, writes upload history or sends media. It cannot verify YouTube account limits, permissions or final processing.
+
+To make the command available from other directories, put the executable on your PATH. For a first install on macOS with Bun on PATH, use the following commands. The skill is optional.
+
+```sh
+install -m 755 dist/cli-uploader "$HOME/.bun/bin/cli-uploader"
+mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills"
+cp -R skills/cli-uploader "${CODEX_HOME:-$HOME/.codex}/skills/"
+```
+
+For development, `bun src/cli.ts --help` runs the current source. Rebuild and replace the installed binary after code changes.
+
+## Connect a YouTube channel
+
+1. Choose a Google Cloud project and [enable YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com).
+2. Configure Google Auth Platform branding and audience. For an external project in Testing, add your own Google account under Test users. Google limits [refresh tokens in Testing](https://developers.google.com/identity/protocols/oauth2#expiration) to seven days for these scopes. Plan for this before unattended use.
+3. Create a **Desktop app** client in [Google Auth Platform → Clients](https://console.cloud.google.com/auth/clients). Download its JSON to a private location outside the repository. Keep the file and credentials out of chat.
+4. Run the sign-in command and select the intended channel in your browser. Add `--captions` if you want separate subtitle tracks.
+
+```sh
+cli-uploader auth youtube --client-secrets "$HOME/Downloads/client_secret.json" --account cartoons --captions
+cli-uploader accounts list --json
+cli-uploader doctor --account cartoons --online --json
+```
+
+The default alias is `default`. Each account has a fixed channel ID. Choose a different alias for another channel. The CLI uses [desktop OAuth with PKCE](https://developers.google.com/identity/protocols/oauth2/native-app) and a short-lived callback on 127.0.0.1. It requests `youtube.upload` and `youtube.readonly`. Optional [caption uploads](https://developers.google.com/youtube/v3/docs/captions/insert) also require `youtube.force-ssl`, a broader permission. Reauthorize with `--captions` to add that capability.
+
+The desktop client credentials and refresh token are saved with [Bun.secrets](https://bun.sh/docs/runtime/secrets), which uses macOS Keychain on Mac. The original JSON stays where you downloaded it. `accounts remove cartoons` forgets the local credentials and alias and keeps upload history. To revoke the Google grant, use your Google Account's connected apps settings.
+
+## Upload
+
+A fresh upload defaults to **private**, with subscriber notifications off. Use a title or a metadata JSON file. Explicit CLI flags override individual fields. Review the resolved account, schedule and visibility because a metadata file can request publication. A future schedule starts private and becomes **public** at the specified time through YouTube's [publishAt field](https://developers.google.com/youtube/v3/docs/videos#status.publishAt). Use an ISO timestamp with `Z` or an explicit offset.
+
+```sh
+cli-uploader upload ./video.mp4 --account cartoons --title "Office comedy" --dry-run --json
+cli-uploader upload ./video.mp4 --account cartoons --title "Office comedy" --visibility private
+cli-uploader status VIDEO_ID_HERE --account cartoons --json
+cli-uploader history --json
+```
+
+For a different video scheduled in Dhaka time, preview the plan first. Remove `--dry-run` only when ready to send it. Use a future date.
+
+```sh
+cli-uploader upload ./next.mp4 --account cartoons --metadata examples/cartoon.json \
+  --schedule "2030-01-15T20:00:00+06:00" --captions ./english.srt --language en --dry-run --json
+```
+
+- MP4, M4V, MOV, AVI, MKV and WebM are accepted locally. Shorts use YouTube's standard video upload endpoint.
+- Metadata accepts `title`, `description`, `tags` (array), `category` (numeric string), `visibility`, `schedule`, `madeForKids`, `syntheticMedia`, `notifySubscribers`, `captions` and `language`. Unknown keys fail validation. Audience and synthetic-content declarations are omitted unless supplied. Use `upload --help` for flags.
+- A caption path in metadata resolves relative to that file. A flag path resolves from the current directory. The CLI accepts one SRT or WebVTT track and checks for timed cues. YouTube processes it separately after upload.
+- Use `--expect-sha256 HASH` to bind the transfer to the video reviewed in the preview. Review metadata separately. A successful upload returns a video ID and URL. Check processing and privacy with `status`.
+
+## Agent contract and recovery
+
+For commands with `--json`, stdout carries one object. Success has `ok: true` and `data`. Failure exits nonzero and returns `ok: false` with `error.code`, `error.message` and optional `error.details`. Browser prompts go to stderr. Help and version are plain text.
+
+The file hash and YouTube channel ID identify a job. Local SQLite state lives in `~/.local/share/cli-uploader/state.sqlite` by default. Keep it private because it includes metadata and unfinished [resumable upload URLs](https://developers.google.com/youtube/v3/guides/using_resumable_upload_protocol). `CLI_UPLOADER_HOME` changes the database directory only. Account aliases in the OS credential store are shared. Duplicate protection depends on using the same database.
+
+| Result | Action |
+| --- | --- |
+| INTERRUPTED | Repeat the same command. The CLI queries YouTube for the accepted byte range and continues in 8 MiB chunks. |
+| DUPLICATE | Read the existing video ID and URL. Renaming a file does not create a new upload. |
+| BUSY | Let the active process finish. A subsequent invocation can recover after a crashed process. |
+| PARTIAL | The video exists. Check Studio for the caption track. If missing, use `cli-uploader captions VIDEO_ID_HERE english.srt --language en --account cartoons`. |
+| EXPIRED or CONFLICT | Check Studio first. Only if the video is absent, use `history` and `clear-pending FINGERPRINT --checked-studio` before starting again. Completed jobs cannot be cleared by this command. |
+
+## Development
+
+`src/plan.ts` validates inputs. `src/auth.ts` handles Google sign-in. `src/state.ts` owns durable job and account records. `src/providers/youtube.ts` handles HTTP requests. `src/publish.ts` coordinates video and caption results. To add a provider, implement its authentication, media limits and publishing behavior before enabling it in CLI validation.
+
+Tests use generated media, temporary databases, injected responses and loopback HTTP. They require FFmpeg and ffprobe. They do not use a live Google account or send media to YouTube.
+

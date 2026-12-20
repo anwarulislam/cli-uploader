@@ -1,0 +1,4 @@
+interface:
+  display_name: "CLI Uploader"
+  short_description: "Upload and schedule local videos on YouTube"
+  default_prompt: "Use $cli-uploader to check and upload my finished video to YouTube."
