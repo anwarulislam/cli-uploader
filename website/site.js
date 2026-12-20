@@ -138,7 +138,7 @@ const examples = {
   },
   doctor: {
     command: "cli-uploader doctor",
-    result: { account: null, media: "built-in", ready: false, verified: false, version: "0.3.1" },
+    result: { account: null, media: "built-in", ready: false, verified: false, version: "0.4.0" },
   },
 };
 

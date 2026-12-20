@@ -26,7 +26,7 @@
         <a class="brand" href="#top"
           ><img src="./logo.svg" width="28" height="28" alt="" />cli-uploader</a
         >
-        <span class="version">v0.3.1</span>
+        <span class="version">v0.4.0</span>
         <nav aria-label="Main">
           <a href="#install">Install</a><a href="#usage">Usage</a><a href="#agents">Agent skill</a>
         </nav>
@@ -196,7 +196,7 @@ cli-uploader --version</code></pre>
                 Use <code>shasum -a 256 FILE.tar.gz</code> on macOS,
                 <code>sha256sum FILE.tar.gz</code> on Linux or <code>Get-FileHash FILE.zip</code> in
                 PowerShell. Builds are unsigned. If required by your device, review and build the
-                <a href="https://github.com/anwarulislam/cli-uploader/archive/refs/tags/v0.3.1.tar.gz"
+                <a href="https://github.com/anwarulislam/cli-uploader/archive/refs/tags/v0.4.0.tar.gz"
                   >source</a
                 >
                 locally with Go 1.26 or newer. In the extracted project folder run
@@ -309,6 +309,26 @@ cli-uploader status VIDEO_ID_HERE</code></pre>
             </p>
             <pre><code>cli-uploader captions VIDEO_ID_HERE english.srt --language en</code></pre>
           </section>
+          <section id="thumbnails">
+            <h2>Video and Shorts thumbnails</h2>
+            <p>
+              Use a PNG or JPEG. A vertical 9:16 cover works well for Shorts. Check the current video and
+              thumbnail URLs first.
+            </p>
+            <pre><code>cli-uploader thumbnail VIDEO_ID_HERE --json</code></pre>
+            <p>Preview the image offline. This reads the image header and computes a SHA-256 hash.</p>
+            <pre><code>cli-uploader thumbnail VIDEO_ID_HERE cover.png --dry-run --json</code></pre>
+            <p>
+              To replace the thumbnail, substitute <code>data.image.sha256</code> from the preview for
+              <code>HASH</code>. The command checks channel ownership and requires completed video
+              processing.
+            </p>
+            <pre><code>cli-uploader thumbnail VIDEO_ID_HERE cover.png --expect-sha256 HASH --json</code></pre>
+            <p class="small">
+              The video keeps its URL and visibility. Use <code>--account ALIAS</code> on each command to
+              select another channel.
+            </p>
+          </section>
           <section id="agents">
             <h2>AI agent skill</h2>
             <p>
@@ -383,6 +403,11 @@ cli-uploader status VIDEO_ID_HERE</code></pre>
               <dd>Upload or resume. The supported platform is <code>youtube</code>.</dd>
               <dt>status VIDEO_ID</dt>
               <dd>Fetch processing and privacy details.</dd>
+              <dt>thumbnail VIDEO_ID [IMAGE]</dt>
+              <dd>
+                Read existing thumbnail URLs or set a PNG or JPEG. Use <code>--dry-run</code> with an
+                image to preview it offline.
+              </dd>
               <dt>captions VIDEO_ID FILE --language CODE</dt>
               <dd>Add a subtitle track to an existing upload.</dd>
               <dt>history</dt>

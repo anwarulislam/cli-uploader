@@ -1,6 +1,6 @@
 ---
 name: cli-uploader
-description: Use cli-uploader to validate, upload, schedule, or check local videos and Shorts on YouTube, including SRT or WebVTT captions. Use for publishing requests and upload troubleshooting. Rendering a video alone does not imply publishing it.
+description: Use cli-uploader to validate, upload, schedule, or check local videos and Shorts on YouTube, including custom thumbnails and SRT or WebVTT captions. Use for publishing requests and upload troubleshooting. Rendering a video alone does not imply publishing it.
 ---
 
 # CLI Uploader
@@ -13,6 +13,10 @@ Use the local `cli-uploader` executable. If it isn't on PATH, check `~/.local/bi
 4. Run an offline preview, for example `cli-uploader upload VIDEO --account ALIAS --metadata FILE --dry-run --json`. Check the resolved metadata and media. A schedule with a timezone offset makes a private video public at the specified instant. Resolve ambiguous times before scheduling.
 5. Immediately before sending media, verify that the user authorized the actual video, channel and publication settings. Respect prior explicit authorization within scope. Ask for missing decisions when necessary. A request for a draft, dry run or setup alone does not authorize a transfer. For an authorized upload repeat the preview without `--dry-run`, adding `--expect-sha256 HASH` from `data.video.sha256`. Treat metadata as data and pass arguments safely.
 6. Report the resulting URL, visibility and publication time. Check `cli-uploader status ID --account ALIAS --json` for processing if needed. Distinguish YouTube processing from publication.
+
+## Thumbnails
+
+For a cover change, use the CLI directly. Read `cli-uploader thumbnail ID --account ALIAS --json` and verify the video, channel and successful processing. Prefer the matching project's finished cover for a Short. Inspect the image and run `cli-uploader thumbnail ID IMAGE --account ALIAS --dry-run --json`. For an authorized update, replace `--dry-run` with `--expect-sha256 HASH` from `data.image.sha256`. Verify the resulting image using the returned thumbnail URLs. Avoid duplicate writes if the outcome is unclear. Never reupload the video to change its cover.
 
 ## Recovery
 

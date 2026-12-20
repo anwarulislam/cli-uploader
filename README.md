@@ -1,6 +1,6 @@
 # cli-uploader
 
-A standalone Go CLI for uploading video files to YouTube. It can schedule publication, add captions, resume interrupted uploads and return structured results for an AI agent. YouTube is currently the only provider. The renderer can be Hyperframes or any tool that exports a supported video file.
+A standalone Go CLI for uploading video files to YouTube. It can schedule publication, update thumbnails, add captions, resume interrupted uploads and return structured results for an AI agent. YouTube is currently the only provider. The renderer can be Hyperframes or any tool that exports a supported video file.
 
 [Website](https://anwar.bd/cli-uploader/) · [Downloads](https://github.com/anwarulislam/cli-uploader/releases/latest) · [Agent skill](https://anwar.bd/cli-uploader/#agents)
 
@@ -108,6 +108,23 @@ cli-uploader upload ./next.mp4 --account cartoons --metadata examples/cartoon.js
 - Metadata accepts `title`, `description`, `tags` (array), `category` (numeric string), `visibility`, `schedule`, `madeForKids`, `syntheticMedia`, `notifySubscribers`, `captions` and `language`. Unknown keys fail validation. Audience and synthetic-content declarations are omitted unless supplied. Use `upload --help` for flags.
 - A caption path in metadata resolves relative to that file. A flag path resolves from the current directory. The CLI accepts one SRT or WebVTT track and checks for timed cues. YouTube processes it separately after upload.
 - Use `--expect-sha256 HASH` to bind the transfer to the video reviewed in the preview. Review metadata separately. A successful upload returns a video ID and URL. Check processing and privacy with `status`.
+
+## Video and Shorts thumbnails
+
+With the channel connected, omit the image to read the current thumbnail URLs. Pass a PNG or JPEG with `--dry-run` to inspect it offline.
+
+```sh
+cli-uploader thumbnail VIDEO_ID_HERE --account cartoons --json
+cli-uploader thumbnail VIDEO_ID_HERE cover.png --account cartoons --dry-run --json
+```
+
+After reviewing the video and image, replace `HASH` with `data.image.sha256` from the preview and run the update.
+
+```sh
+cli-uploader thumbnail VIDEO_ID_HERE cover.png --account cartoons --expect-sha256 HASH --json
+```
+
+The command checks channel ownership and successful processing before sending the image. Use 9:16 for Shorts. [YouTube accepts](https://developers.google.com/youtube/data/reference/rest/v3/thumbnails/set) files up to 50 MiB, or 2 MiB for Movies. A thumbnail change leaves visibility, metadata and the original video intact. If the upload result is uncertain, inspect the current thumbnail before trying again.
 
 ## Agent contract and recovery
 
