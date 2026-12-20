@@ -119,7 +119,7 @@ func channelInfo(c *http.Client) (account, error) {
 		return account{}, fail("CHANNEL", "Select one channel in Google sign-in")
 	}
 	ch := data.Items[0]
-	return account{Channel: ch.ID, Title: ch.Snippet.Title}, nil
+	return account{Platform: "youtube", Channel: ch.ID, Title: ch.Snippet.Title}, nil
 }
 func getJSON(c *http.Client, url string, dst any) error {
 	r, e := c.Get(url)
@@ -165,28 +165,47 @@ func (s *store) login(name, path string, captions bool) (any, error) {
 	if e != nil {
 		return nil, e
 	}
-	found, e := s.accounts()
-	if e != nil {
-		return nil, e
-	}
-	for _, old := range found {
-		if old.Name == name && old.Channel != a.Channel {
-			return nil, fail("ACCOUNT", "Choose a new alias for this channel")
-		}
-	}
 	a.Name = name
 	if captions {
 		a.Captions = 1
 	}
 	keys.Refresh = token.RefreshToken
 	value, _ := json.Marshal(keys)
-	if keyring.Set(service, name, string(value)) != nil {
-		return nil, fail("KEYRING", "Enable your OS credential store before signing in")
+	return s.saveAccount(a, string(value))
+}
+
+func (a account) service() string {
+	if a.Platform == "facebook" {
+		return "cli-uploader.facebook"
 	}
-	_, e = s.Exec("INSERT OR REPLACE INTO accounts(name,channelId,title,captions) VALUES(?,?,?,?)", a.Name, a.Channel, a.Title, a.Captions)
+	return service
+}
+
+func (s *store) saveAccount(a account, value string) (account, error) {
+	lock, e := s.lock("account/" + a.Name)
+	if e != nil {
+		return account{}, e
+	}
+	defer lock.Close()
+	found, e := s.accounts()
+	if e != nil {
+		return account{}, e
+	}
+	for _, old := range found {
+		if old.Name == a.Name && (old.Platform != a.Platform || old.Channel != a.Channel) {
+			return account{}, fail("ACCOUNT", "Choose a new alias for this destination")
+		}
+	}
+	if keyring.Set(a.service(), a.Name, value) != nil {
+		return account{}, fail("KEYRING", "Enable your OS credential store before signing in")
+	}
+	_, e = s.Exec("INSERT OR REPLACE INTO accounts(name,channelId,title,captions,platform) VALUES(?,?,?,?,?)", a.Name, a.Channel, a.Title, a.Captions, a.Platform)
 	return a, e
 }
 func connect(a account) (*http.Client, error) {
+	if a.Platform != "youtube" {
+		return nil, fail("ACCOUNT", "Choose a YouTube account for this command")
+	}
 	value, e := keyring.Get(service, a.Name)
 	var k credential
 	if e != nil || json.Unmarshal([]byte(value), &k) != nil || k.Refresh == "" {
@@ -203,12 +222,18 @@ func connect(a account) (*http.Client, error) {
 	return c, nil
 }
 func (s *store) remove(name string) error {
-	if _, e := s.get(name); e != nil {
+	lock, e := s.lock("account/" + name)
+	if e != nil {
 		return e
 	}
-	if e := keyring.Delete(service, name); e != nil && !errors.Is(e, keyring.ErrNotFound) {
+	defer lock.Close()
+	a, e := s.get(name)
+	if e != nil {
+		return e
+	}
+	if e := keyring.Delete(a.service(), name); e != nil && !errors.Is(e, keyring.ErrNotFound) {
 		return fail("KEYRING", "Could not delete saved credential")
 	}
-	_, e := s.Exec("DELETE FROM accounts WHERE name=?", name)
+	_, e = s.Exec("DELETE FROM accounts WHERE name=?", name)
 	return e
 }

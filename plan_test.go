@@ -31,7 +31,7 @@ func TestMeta(t *testing.T) {
 	file := filepath.Join(dir, "meta.json")
 	os.WriteFile(filepath.Join(dir, "en.srt"), []byte("1\n00:00:00,000 --> 00:00:00,100\nHi"), 0600)
 	os.WriteFile(file, []byte(`{"title":"Hello","language":"en","captions":"en.srt","schedule":"2099-01-01T20:00:00+06:00"}`), 0600)
-	m, e := readMeta(file)
+	m, e := readMeta(file, "youtube")
 	if e != nil || m.validate() != nil || m.Visibility != "private" || m.Schedule != "2099-01-01T14:00:00.000Z" {
 		t.Fatal(m, e)
 	}
@@ -41,7 +41,7 @@ func TestMeta(t *testing.T) {
 	m.Schedule = "2020-01-01T00:00:00Z"
 	checkCode(t, m.validate(), "SCHEDULE")
 	os.WriteFile(file, []byte(`{"titel":"typo"}`), 0600)
-	_, e = readMeta(file)
+	_, e = readMeta(file, "youtube")
 	checkCode(t, e, "INVALID_FILE")
 }
 func TestFingerprint(t *testing.T) {

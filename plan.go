@@ -61,8 +61,11 @@ type plan struct {
 	DryRun   bool     `json:"dryRun"`
 }
 
-func readMeta(file string) (metadata, error) {
+func readMeta(file, platform string) (metadata, error) {
 	m := metadata{Visibility: "private", Category: "22", Tags: []string{}}
+	if platform != "youtube" {
+		m = metadata{}
+	}
 	if file == "" {
 		return m, nil
 	}
@@ -77,6 +80,9 @@ func readMeta(file string) (metadata, error) {
 		return m, fail("INVALID_FILE", "Expected a JSON object with valid metadata fields")
 	}
 	for k, v := range fields {
+		if platform != "youtube" && k != "title" && k != "description" && !(platform == "facebook" && (k == "visibility" || k == "schedule")) {
+			return m, fail("VALIDATION", "Unsupported metadata field for "+platform+": "+k)
+		}
 		if string(v) == "null" {
 			return m, fail("VALIDATION", "Unexpected null in "+k)
 		}

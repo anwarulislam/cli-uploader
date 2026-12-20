@@ -1,8 +1,8 @@
 # cli-uploader
 
-A standalone Go CLI for uploading video files to YouTube. It can schedule publication, update thumbnails, add captions, resume interrupted uploads and return structured results for an AI agent. YouTube is currently the only provider. The renderer can be Hyperframes or any tool that exports a supported video file.
+A standalone Go CLI for uploading and scheduling videos on YouTube and Facebook Pages. It can resume transfers, prepare personal Facebook profile posts for manual sharing, and return structured results for an AI agent. YouTube also supports thumbnail updates and separate caption tracks. The renderer can be Hyperframes or any tool that exports a supported video file.
 
-[Website](https://anwar.bd/cli-uploader/) · [Downloads](https://github.com/anwarulislam/cli-uploader/releases/latest) · [Agent skill](https://anwar.bd/cli-uploader/#agents)
+[Website](https://anwar.bd/cli-uploader/) · [Downloads](https://github.com/anwarulislam/cli-uploader/releases/latest) · [Facebook setup](https://anwar.bd/cli-uploader/#facebook) · [Agent skill](https://anwar.bd/cli-uploader/#agents)
 
 ## Install
 
@@ -58,7 +58,7 @@ Replace `video.mp4` with your local video. The preview reads container metadata 
 
 ## Agent skill
 
-Install the CLI and [connect a YouTube channel](#connect-a-youtube-channel). Choose one installer below. Both use the embedded files and work offline.
+Install the CLI and connect a [YouTube channel](#connect-a-youtube-channel) or [Facebook Page](#facebook-pages). Choose one installer below. Both use the embedded files and work offline.
 
 ```sh
 cli-uploader skill install                  # Codex
@@ -86,7 +86,41 @@ The default alias is `default`. Each account has a fixed channel ID. Choose a di
 
 The desktop client credentials and refresh token are saved with the OS credential store. Sign-in needs a local browser and macOS Keychain, Windows Credential Manager or an unlocked Linux Secret Service session. Headless systems without a credential store can still preview offline. The original JSON stays where you downloaded it. `accounts remove cartoons` forgets the local credentials and alias and keeps upload history. To revoke the Google grant, use your Google Account's connected apps settings.
 
-## Upload
+## Facebook Pages
+
+Use a Meta app with `pages_show_list`, `pages_read_engagement` and `pages_manage_posts`. The person granting access needs the `CREATE_CONTENT` task on the Page. Follow the [step-by-step setup guide](https://anwar.bd/cli-uploader/#facebook) to obtain the numeric Page ID and its **Page access token**. For example, use `GET /me/accounts?fields=id,name,access_token,tasks` with a user token in Graph API Explorer and select the matching Page. Keep tokens out of Git, logs and chat.
+
+Save just the Page token in a private text file or pipe it from a secret manager with `--token-file -`. Replace `123456789` with your Page ID and choose an unused alias.
+
+```sh
+cli-uploader auth facebook --account studio --page-id 123456789 --token-file "$HOME/.facebook-page-token"
+cli-uploader doctor --account studio --online --json
+cli-uploader upload clip.mp4 --platform facebook --account studio --title "Office comedy" --dry-run --json
+```
+
+The CLI verifies the Page identity and stores the token in the OS credential store. The input file stays in place. Delete a temporary token file after verification. In `accounts list`, `platform` identifies the provider and `channelId` holds the Page ID. Repeat sign-in for the same Page to replace an expired token. Use `accounts remove studio` to forget the local connection.
+
+Remove `--dry-run` to send a **draft** to Facebook. Drafts are unpublished Page content. To post immediately, add `--visibility public`. To publish later, omit visibility and use `--schedule` with a timezone. Allow [10 minutes to 6 months](https://developers.facebook.com/docs/graph-api/reference/page/videos/) from upload completion. Preview the exact settings first. For example, after previewing a public post, replace `HASH` with `data.video.sha256`.
+
+```sh
+cli-uploader upload clip.mp4 -p facebook -a studio --title "Office comedy" --visibility public --dry-run --json
+cli-uploader upload clip.mp4 -p facebook -a studio --title "Office comedy" --visibility public --expect-sha256 HASH
+cli-uploader status VIDEO_ID --account studio --json
+```
+
+Page metadata JSON accepts `title`, `description`, `visibility` and `schedule`. A title is required. Uploads use the Page videos endpoint. Check processing and publication separately with `status`. Duplicate protection applies to drafts too. Publish an existing draft in Meta Business Suite.
+
+## Facebook profiles
+
+Meta [removed direct publishing to personal profiles](https://developers.facebook.com/docs/facebook-login/changelog/). Prepare the post locally without a Page token or account alias.
+
+```sh
+cli-uploader upload clip.mp4 -p facebook-profile --title "Office comedy" --description "Behind the scenes" --dry-run --json
+```
+
+Remove `--dry-run` to open Facebook in your default browser. Confirm your profile, attach the file from `video.path`, paste `postText`, choose the audience and publish there. The CLI sends no media, records no upload and returns `uploaded: false`. Omit `--json` for copyable text with line breaks. Only title and description are accepted as metadata.
+
+## YouTube uploads
 
 A fresh upload defaults to **private**, with subscriber notifications off. Use a title or a metadata JSON file. Explicit CLI flags override individual fields. Review the resolved account, schedule and visibility because a metadata file can request publication. A future schedule starts private and becomes **public** at the specified time through YouTube's [publishAt field](https://developers.google.com/youtube/v3/docs/videos#status.publishAt). Use an ISO timestamp with `Z` or an explicit offset.
 
@@ -130,19 +164,19 @@ The command checks channel ownership and successful processing before sending th
 
 For commands with `--json`, stdout carries one object. Success has `ok: true` and `data`. Failure exits nonzero and returns `ok: false` with `error.code`, `error.message` and optional `error.details`. Browser prompts go to stderr. Help and version are plain text.
 
-The file hash and YouTube channel ID identify a job. Local SQLite state lives in `~/.local/share/cli-uploader/state.sqlite` by default. Keep it private because it includes metadata and unfinished [resumable upload URLs](https://developers.google.com/youtube/v3/guides/using_resumable_upload_protocol). `CLI_UPLOADER_HOME` changes the database directory only. Account aliases in the OS credential store are shared. Duplicate protection depends on using the same database.
+The platform, channel or Page ID, and file hash identify a job. Local SQLite state lives in `~/.local/share/cli-uploader/state.sqlite` by default. Keep it private because it includes metadata and unfinished [resumable upload URLs](https://developers.google.com/youtube/v3/guides/using_resumable_upload_protocol). `CLI_UPLOADER_HOME` changes the database directory only. Account aliases in the OS credential store are shared. Duplicate protection depends on using the same database.
 
 | Result | Action |
 | --- | --- |
-| INTERRUPTED | Repeat the same command. The CLI queries YouTube for the accepted byte range and continues in 8 MiB chunks. |
+| INTERRUPTED | Repeat the same command. YouTube reports the accepted byte range. Facebook resumes from the last saved chunk boundary. |
 | DUPLICATE | Read the existing video ID and URL. Renaming a file does not create a new upload. |
 | BUSY | Let the active process finish. A subsequent invocation can recover after a crashed process. |
-| PARTIAL | The video exists. Check Studio for the caption track. If missing, use `cli-uploader captions VIDEO_ID_HERE english.srt --language en --account cartoons`. |
-| EXPIRED or CONFLICT | Check Studio first. Only if the video is absent, use `history` and `clear-pending FINGERPRINT --checked-studio` before starting again. Completed jobs cannot be cleared by this command. |
+| PARTIAL | Check the returned ID before retrying. For YouTube, check Studio for the caption track. If missing, use `cli-uploader captions VIDEO_ID_HERE english.srt --language en --account cartoons`. |
+| EXPIRED or CONFLICT | Check YouTube Studio or Meta Business Suite first. Only if the video is absent, use `history` and `clear-pending FINGERPRINT --checked-studio` before starting again. Completed jobs cannot be cleared by this command. |
 
 ## Development
 
-The CLI uses Cobra. `plan.go` and `internal/media` validate inputs. `auth.go` manages Google OAuth and the credential store. `state.go` owns SQLite history and OS file locks. `youtube.go` implements publication. Keep future providers' authentication and media rules separate.
+The CLI uses Cobra. `plan.go` and `internal/media` validate inputs. `auth.go` manages Google OAuth and the credential store. `state.go` owns SQLite history and OS file locks. `youtube.go` implements YouTube publication. `facebook.go` handles Page tokens, uploads and manual profile sharing. Keep future providers' authentication and media rules separate.
 
 Run `go test ./...` and `go vet ./...`. Tests use tiny video fixtures, temporary databases, mock credentials and local HTTP servers. They require no live account.
 

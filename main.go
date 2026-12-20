@@ -13,7 +13,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-const version = "0.4.0"
+const version = "0.5.0"
 
 type object = map[string]any
 type app struct {
@@ -29,13 +29,11 @@ func (a *app) cmd(parent *cobra.Command, use, desc string, n int, h handler) *co
 		if !aliasRE.MatchString(a.alias) {
 			return fail("USAGE", "Use a short account alias with letters, digits, underscores or hyphens")
 		}
-		if c.Name() == "auth" && args[0] != "youtube" {
-			return fail("USAGE", "Supported platform: youtube")
+		if c.Name() == "auth" && args[0] != "youtube" && args[0] != "facebook" {
+			return fail("USAGE", "Choose youtube or facebook (Pages only)")
 		}
-		if c.Name() == "status" || c.Name() == "captions" {
-			if !idRE.MatchString(args[0]) {
-				return fail("USAGE", "Use the 11-character video ID")
-			}
+		if c.Name() == "captions" && !idRE.MatchString(args[0]) {
+			return fail("USAGE", "Use the 11-character YouTube video ID")
 		}
 		db, e := openStore()
 		if e != nil {
@@ -51,15 +49,30 @@ func (a *app) cmd(parent *cobra.Command, use, desc string, n int, h handler) *co
 func (a *app) configure() {
 	r := a.root
 	r.PersistentFlags().BoolVar(&a.json, "json", false, "Return a single JSON result")
-	r.PersistentFlags().StringVarP(&a.alias, "account", "a", "default", "Local channel alias")
+	r.PersistentFlags().StringVarP(&a.alias, "account", "a", "default", "Local channel or Page alias")
 	r.CompletionOptions.DisableDefaultCmd = true
 	var path, lang string
 	var captions, online, checked bool
-	auth := a.cmd(r, "auth youtube", "Sign in with a Google Desktop OAuth client", 1, func(s *store, _ []string) (any, error) { return s.login(a.alias, path, captions) })
+	var pageID, tokenFile string
+	auth := a.cmd(r, "auth PLATFORM", "Connect a YouTube channel or Facebook Page", 1, func(s *store, args []string) (any, error) {
+		if args[0] == "facebook" {
+			if path != "" || captions || !digits.MatchString(pageID) || tokenFile == "" {
+				return nil, fail("USAGE", "Use auth facebook --page-id ID --token-file FILE with a Page access token")
+			}
+			return s.loginFacebook(a.alias, pageID, tokenFile)
+		}
+		if path == "" || pageID != "" || tokenFile != "" {
+			return nil, fail("USAGE", "Use auth youtube --client-secrets FILE [--captions]")
+		}
+		return s.login(a.alias, path, captions)
+	})
+	auth.Example = `  cli-uploader auth youtube --client-secrets client_secret.json
+  cli-uploader auth facebook --account studio --page-id 123456789 --token-file page-token.txt`
+	auth.Flags().StringVar(&pageID, "page-id", "", "Numeric Facebook Page ID")
+	auth.Flags().StringVar(&tokenFile, "token-file", "", "Facebook Page access token file, or - for stdin")
 	auth.Flags().StringVar(&path, "client-secrets", "", "Desktop OAuth client JSON path")
-	auth.MarkFlagRequired("client-secrets")
 	auth.Flags().BoolVar(&captions, "captions", false, "Also request caption management access")
-	accounts := &cobra.Command{Use: "accounts", Short: "Manage local channel aliases"}
+	accounts := &cobra.Command{Use: "accounts", Short: "Manage local account aliases"}
 	r.AddCommand(accounts)
 	a.cmd(accounts, "list", "List connected accounts offline", 0, func(s *store, _ []string) (any, error) { return s.accounts() })
 	a.cmd(accounts, "remove ALIAS", "Forget local credentials while keeping history", 1, func(s *store, args []string) (any, error) {
@@ -78,31 +91,53 @@ func (a *app) configure() {
 		}
 		if online {
 			if saved == nil {
-				return nil, fail("ACCOUNT", "Sign in with cli-uploader auth youtube first")
+				return nil, fail("ACCOUNT", "Connect an account with auth youtube or auth facebook first")
 			}
-			if _, e = connect(*saved); e != nil {
+			if saved.Platform == "facebook" {
+				_, e = connectFacebook(*saved)
+			} else {
+				_, e = connect(*saved)
+			}
+			if e != nil {
 				return nil, e
 			}
 		}
 		return object{"version": version, "media": "built-in", "account": saved, "ready": saved != nil, "verified": online}, nil
 	})
-	d.Flags().BoolVar(&online, "online", false, "Verify the signed-in channel with Google")
+	d.Flags().BoolVar(&online, "online", false, "Verify the connected channel or Page")
 	a.cmd(r, "history", "Show up to 100 recent jobs", 0, func(s *store, _ []string) (any, error) { return s.history() })
-	clear := a.cmd(r, "clear-pending FINGERPRINT", "Discard a pending session after checking Studio", 1, func(s *store, args []string) (any, error) {
+	clear := a.cmd(r, "clear-pending FINGERPRINT", "Discard a pending session after checking Studio or Meta Business Suite", 1, func(s *store, args []string) (any, error) {
 		if !checked {
-			return nil, fail("USAGE", "Verify absence in Studio first, then pass --checked-studio")
+			return nil, fail("USAGE", "Verify absence in Studio or Meta Business Suite first, then pass --checked-studio")
 		}
 		return object{"cleared": args[0]}, s.clear(args[0])
 	})
-	clear.Flags().BoolVar(&checked, "checked-studio", false, "Confirm video is absent from Studio")
+	clear.Flags().BoolVar(&checked, "checked-studio", false, "Confirm video is absent from Studio or Meta Business Suite")
 	a.cmd(r, "status VIDEO_ID", "Check processing and visibility", 1, func(s *store, args []string) (any, error) {
-		y, _, e := a.online(s, false)
+		ac, e := s.get(a.alias)
 		if e != nil {
 			return nil, e
 		}
-		return y.status(args[0])
+		if ac.Platform == "facebook" {
+			if !digits.MatchString(args[0]) {
+				return nil, fail("USAGE", "Use a numeric Facebook video ID")
+			}
+			fb, e := connectFacebook(ac)
+			if e != nil {
+				return nil, e
+			}
+			return fb.status(args[0])
+		}
+		if !idRE.MatchString(args[0]) {
+			return nil, fail("USAGE", "Use the 11-character YouTube video ID")
+		}
+		client, e := connect(ac)
+		if e != nil {
+			return nil, e
+		}
+		return (youtube{client, time.Sleep}).status(args[0])
 	})
-	cc := a.cmd(r, "captions VIDEO_ID FILE", "Attach an SRT or WebVTT subtitle track", 2, func(s *store, args []string) (any, error) {
+	cc := a.cmd(r, "captions VIDEO_ID FILE", "Attach an SRT or WebVTT subtitle track on YouTube", 2, func(s *store, args []string) (any, error) {
 		y, _, e := a.online(s, true)
 		if e != nil {
 			return nil, e
@@ -120,6 +155,9 @@ func (a *app) online(s *store, subs bool) (youtube, account, error) {
 	if e != nil {
 		return youtube{}, ac, e
 	}
+	if ac.Platform != "youtube" {
+		return youtube{}, ac, fail("ACCOUNT", "Choose a YouTube account for this command")
+	}
 	if subs && ac.Captions == 0 {
 		return youtube{}, ac, fail("SCOPE", "Sign in with auth youtube --captions")
 	}
@@ -127,15 +165,18 @@ func (a *app) online(s *store, subs bool) (youtube, account, error) {
 	return youtube{c, time.Sleep}, ac, e
 }
 func (a *app) uploadCommand() *cobra.Command {
-	c := &cobra.Command{Use: "upload FILE", Short: "Upload or resume a video, private by default", Args: cobra.ExactArgs(1)}
+	c := &cobra.Command{Use: "upload FILE", Short: "Upload to YouTube or a Facebook Page, or prepare a profile post", Args: cobra.ExactArgs(1)}
+	c.Example = `  cli-uploader upload clip.mp4 --title "My video" --dry-run
+  cli-uploader upload clip.mp4 -p facebook -a studio --title "Page draft" --dry-run
+  cli-uploader upload clip.mp4 -p facebook-profile --title "Manual profile post" --dry-run`
 	f := c.Flags()
-	platform := f.StringP("platform", "p", "youtube", "Publishing destination")
+	platform := f.StringP("platform", "p", "youtube", "youtube (private), facebook (Page draft) or facebook-profile (manual)")
 	file := f.String("metadata", "", "Metadata JSON file")
 	dry := f.Bool("dry-run", false, "Inspect offline, without modifying history")
 	hash := f.String("expect-sha256", "", "Require the exact file from the preview")
 	title := f.StringP("title", "t", "", "Title (required here or in metadata)")
 	description := f.String("description", "", "Video description")
-	visibility := f.String("visibility", "", "private (default), unlisted or public")
+	visibility := f.String("visibility", "", "YouTube: private, unlisted, public. Facebook Pages: draft, public")
 	category := f.String("category", "", "Numeric category ID (default 22)")
 	schedule := f.String("schedule", "", "Future publication time, including timezone")
 	caption := f.String("captions", "", "Path to .srt or .vtt captions")
@@ -145,10 +186,20 @@ func (a *app) uploadCommand() *cobra.Command {
 	f.String("synthetic-media", "", "Synthetic content disclosure (true or false)")
 	f.String("notify-subscribers", "", "Notify subscribers (true or false, default false)")
 	c.RunE = func(c *cobra.Command, args []string) error {
-		if !aliasRE.MatchString(a.alias) || *platform != "youtube" {
-			return fail("USAGE", "Choose youtube and a valid account alias")
+		if !aliasRE.MatchString(a.alias) || (*platform != "youtube" && *platform != "facebook" && *platform != "facebook-profile") {
+			return fail("USAGE", "Choose youtube, facebook or facebook-profile and a valid alias")
 		}
-		m, e := readMeta(*file)
+		if *platform != "youtube" {
+			for _, name := range []string{"category", "captions", "language", "tags", "made-for-kids", "synthetic-media", "notify-subscribers"} {
+				if f.Changed(name) {
+					return fail("USAGE", "--"+name+" is only supported on YouTube")
+				}
+			}
+			if *platform == "facebook-profile" && (c.Flags().Changed("account") || f.Changed("visibility") || f.Changed("schedule")) {
+				return fail("USAGE", "Choose the profile and audience in Facebook. Omit --account, --visibility and --schedule.")
+			}
+		}
+		m, e := readMeta(*file, *platform)
 		if e != nil {
 			return e
 		}
@@ -183,7 +234,12 @@ func (a *app) uploadCommand() *cobra.Command {
 				m.Notify = b
 			}
 		}
-		if e = m.validate(); e != nil {
+		if *platform == "youtube" {
+			e = m.validate()
+		} else {
+			e = m.validateFacebook(*platform)
+		}
+		if e != nil {
 			return e
 		}
 		v, e := inspect(args[0], *hash)
@@ -191,8 +247,15 @@ func (a *app) uploadCommand() *cobra.Command {
 			return e
 		}
 		p := plan{*platform, a.alias, v, m, *dry}
+		if *platform == "facebook-profile" {
+			a.data, e = profilePost(p, browser)
+			return e
+		}
 		if *dry {
 			a.data = p
+			if *platform == "facebook" {
+				a.data = facebookPreview(p)
+			}
 			return nil
 		}
 		s, e := openStore()
@@ -200,6 +263,18 @@ func (a *app) uploadCommand() *cobra.Command {
 			return e
 		}
 		defer s.Close()
+		if *platform == "facebook" {
+			ac, e := s.get(a.alias)
+			if e != nil {
+				return e
+			}
+			fb, e := connectFacebook(ac)
+			if e != nil {
+				return e
+			}
+			a.data, e = fb.publish(s, p)
+			return e
+		}
 		y, ac, e := a.online(s, m.Captions != "")
 		if e != nil {
 			return e
@@ -210,7 +285,7 @@ func (a *app) uploadCommand() *cobra.Command {
 	return c
 }
 func execute(args []string, out, errout io.Writer) int {
-	a := app{root: &cobra.Command{Use: "cli-uploader", Short: "Upload and schedule local videos on YouTube", Version: version, SilenceUsage: true, SilenceErrors: true}}
+	a := app{root: &cobra.Command{Use: "cli-uploader", Short: "Upload local videos to YouTube and Facebook", Version: version, SilenceUsage: true, SilenceErrors: true}}
 	a.configure()
 	a.root.SetArgs(args)
 	a.root.SetOut(out)
@@ -248,6 +323,8 @@ func execute(args []string, out, errout io.Writer) int {
 	if a.data != nil {
 		if jsonMode {
 			enc.Encode(object{"ok": true, "data": a.data})
+		} else if post, ok := a.data.(*profileResult); ok {
+			fmt.Fprintln(out, post)
 		} else {
 			enc.SetIndent("", "  ")
 			enc.Encode(a.data)

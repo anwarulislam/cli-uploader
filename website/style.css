@@ -405,6 +405,8 @@ select:hover {
 aside {
   position: sticky;
   top: 36px;
+  max-height: calc(100vh - 54px);
+  overflow-y: auto;
   align-self: start;
 }
 aside strong {

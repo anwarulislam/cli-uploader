@@ -8,12 +8,14 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/gofrs/flock"
 	_ "modernc.org/sqlite"
 )
 
 type account struct {
+	Platform string `json:"platform"`
 	Name     string `json:"name"`
 	Channel  string `json:"channelId"`
 	Title    string `json:"title"`
@@ -47,17 +49,42 @@ func openStore() (*store, error) {
 		return nil, e
 	}
 	db.SetMaxOpenConns(1)
-	_, e = db.Exec(`PRAGMA busy_timeout=5000;
- CREATE TABLE IF NOT EXISTS accounts(name TEXT PRIMARY KEY,channelId TEXT,title TEXT,captions INTEGER);
- CREATE TABLE IF NOT EXISTS jobs(key TEXT PRIMARY KEY,account TEXT,title TEXT,params TEXT,session TEXT,videoId TEXT,pid INTEGER,updated TEXT DEFAULT CURRENT_TIMESTAMP);`)
+	if _, e = db.Exec("PRAGMA busy_timeout=5000"); e == nil {
+		e = initSchema(db)
+	}
 	if e != nil {
 		db.Close()
 		return nil, e
 	}
 	return &store{db, dir}, nil
 }
+
+func initSchema(db *sql.DB) error {
+	tx, e := db.Begin()
+	if e != nil {
+		return e
+	}
+	defer tx.Rollback()
+	_, e = tx.Exec(`
+ CREATE TABLE IF NOT EXISTS accounts(name TEXT PRIMARY KEY,channelId TEXT,title TEXT,captions INTEGER,platform TEXT NOT NULL DEFAULT 'youtube');
+ CREATE TABLE IF NOT EXISTS jobs(key TEXT PRIMARY KEY,account TEXT,title TEXT,params TEXT,session TEXT,videoId TEXT,pid INTEGER,updated TEXT DEFAULT CURRENT_TIMESTAMP);`)
+	if e != nil {
+		return e
+	}
+	// Accounts created before multi-platform support all belong to YouTube.
+	var exists bool
+	if e = tx.QueryRow("SELECT EXISTS(SELECT 1 FROM pragma_table_info('accounts') WHERE name='platform')").Scan(&exists); e != nil {
+		return e
+	}
+	if !exists {
+		if _, e = tx.Exec("ALTER TABLE accounts ADD COLUMN platform TEXT NOT NULL DEFAULT 'youtube'"); e != nil {
+			return e
+		}
+	}
+	return tx.Commit()
+}
 func (s *store) accounts() ([]account, error) {
-	rows, e := s.Query("SELECT name,channelId,title,captions FROM accounts ORDER BY name")
+	rows, e := s.Query("SELECT name,channelId,title,captions,platform FROM accounts ORDER BY name")
 	if e != nil {
 		return nil, e
 	}
@@ -65,7 +92,7 @@ func (s *store) accounts() ([]account, error) {
 	a := []account{}
 	for rows.Next() {
 		var v account
-		if e = rows.Scan(&v.Name, &v.Channel, &v.Title, &v.Captions); e != nil {
+		if e = rows.Scan(&v.Name, &v.Channel, &v.Title, &v.Captions, &v.Platform); e != nil {
 			return nil, e
 		}
 		a = append(a, v)
@@ -74,9 +101,9 @@ func (s *store) accounts() ([]account, error) {
 }
 func (s *store) get(name string) (account, error) {
 	var a account
-	e := s.QueryRow("SELECT name,channelId,title,captions FROM accounts WHERE name=?", name).Scan(&a.Name, &a.Channel, &a.Title, &a.Captions)
+	e := s.QueryRow("SELECT name,channelId,title,captions,platform FROM accounts WHERE name=?", name).Scan(&a.Name, &a.Channel, &a.Title, &a.Captions, &a.Platform)
 	if errors.Is(e, sql.ErrNoRows) {
-		return a, fail("ACCOUNT", "No connected channel for this alias. Run cli-uploader auth youtube first.")
+		return a, fail("ACCOUNT", "No account for this alias. Run auth youtube or auth facebook first.")
 	}
 	return a, e
 }
@@ -93,7 +120,7 @@ func (s *store) history() ([]map[string]any, error) {
 		if e = rows.Scan(&a, &t, &k, &id, &u, &phase); e != nil {
 			return nil, e
 		}
-		out = append(out, map[string]any{"account": a, "title": t, "fingerprint": k, "videoId": id, "updated": u, "state": phase})
+		out = append(out, map[string]any{"platform": strings.SplitN(k, "/", 2)[0], "account": a, "title": t, "fingerprint": k, "videoId": id, "updated": u, "state": phase})
 	}
 	return out, rows.Err()
 }
@@ -104,7 +131,7 @@ func (s *store) lock(key string) (*flock.Flock, error) {
 		return nil, e
 	}
 	if !ok {
-		return nil, fail("BUSY", "This file is already uploading to the channel")
+		return nil, fail("BUSY", "This file is already uploading to this destination")
 	}
 	return lock, nil
 }
@@ -134,7 +161,11 @@ func (s *store) acquire(p plan, channel string) (*job, error) {
 		return nil, e
 	}
 	if id.Valid {
-		return nil, &problem{"DUPLICATE", "Already uploaded to this channel", map[string]string{"videoId": id.String, "url": "https://youtu.be/" + id.String}}
+		link := "https://youtu.be/" + id.String
+		if p.Platform == "facebook" {
+			link = facebookURL(id.String)
+		}
+		return nil, &problem{"DUPLICATE", "Already uploaded to this destination", map[string]string{"videoId": id.String, "url": link}}
 	}
 	m := p.Meta
 	m.Captions = ""

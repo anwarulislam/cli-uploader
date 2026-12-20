@@ -62,6 +62,10 @@ const agent = navigator.userAgent;
 choose(
   /Windows/.test(agent) ? "windows" : /Linux/.test(agent) && !/Android/.test(agent) ? "linux" : "darwin",
 );
+// Keep the example inside the Page API's scheduling window.
+const schedule = $("#facebook-schedule");
+const nextWeek = new Date(Date.now() + 7 * 86400000);
+schedule.textContent = schedule.textContent.replace("YYYY-MM-DD", nextWeek.toISOString().slice(0, 10));
 all("article pre").forEach((pre) => {
   const code = pre.querySelector("code");
   const btn = document.createElement("button");
@@ -138,7 +142,7 @@ const examples = {
   },
   doctor: {
     command: "cli-uploader doctor",
-    result: { account: null, media: "built-in", ready: false, verified: false, version: "0.4.0" },
+    result: { account: null, media: "built-in", ready: false, verified: false, version: "0.5.0" },
   },
 };
 

@@ -58,7 +58,7 @@ func TestConsent(t *testing.T) {
 func TestAccountRemoval(t *testing.T) {
 	keyring.MockInit()
 	s := testDB(t)
-	if _, e := s.Exec("INSERT INTO accounts VALUES('a','ch','test',0)"); e != nil {
+	if _, e := s.Exec("INSERT INTO accounts(name,channelId,title,captions) VALUES('a','ch','test',0)"); e != nil {
 		t.Fatal(e)
 	}
 	if e := keyring.Set(service, "a", "test"); e != nil {

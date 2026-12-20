@@ -4,6 +4,8 @@ dist/
 *.sqlite*
 client_secret*.json
 credentials*.json
+page-token.txt
+.facebook-page-token
 *.mp4
 *.mov
 /cli-uploader

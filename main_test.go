@@ -31,7 +31,7 @@ func TestDryRun(t *testing.T) {
 }
 func TestCommandErrors(t *testing.T) {
 	for _, args := range [][]string{
-		{"upload", sample, "--platform", "facebook"}, {"upload", sample, "--unknown"}, {"upload", sample, "--title", "<x>"}, {"upload", sample, "--schedule", "tomorrow", "--title", "x"}, {"upload", sample, "--title", "x", "--dry-run", "--expect-sha256", "wrong"}, {"upload", sample, "--made-for-kids", "nope"},
+		{"upload", sample, "--platform", "unknown", "--title", "test", "--dry-run"}, {"upload", sample, "--unknown"}, {"upload", sample, "--title", "<x>"}, {"upload", sample, "--schedule", "tomorrow", "--title", "x"}, {"upload", sample, "--title", "x", "--dry-run", "--expect-sha256", "wrong"}, {"upload", sample, "--made-for-kids", "nope"},
 	} {
 		var buf bytes.Buffer
 		if execute(append(args, "--json"), &buf, &buf) == 0 || !json.Valid(buf.Bytes()) || !bytes.Contains(buf.Bytes(), []byte(`"ok":false`)) {
