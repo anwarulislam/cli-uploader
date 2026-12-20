@@ -92,3 +92,5 @@ Run `go test ./...` and `go vet ./...`. Tests use tiny video fixtures, temporary
 From a clean checkout run `python3 tools/release.py` with Python 3 and Go installed. The script runs tests, then cross-compiles the six OS and CPU targets with CGO disabled. It puts ZIP files, the CLI source archive and SHA-256 checksums in `website/downloads/`. Each platform archive includes the executable, setup guide, sample metadata, agent skill and dependency notices.
 
 Serve the contents of `website/` under `/cli-uploader/` after generating the downloads. The page uses relative URLs. Keep that trailing slash or redirect to it. Download artifacts are generated locally and excluded from Git. There is no automatic deployment.
+
+For deployment, the same build produces `dist/cli-uploader-website.zip`. It contains a top-level `cli-uploader/` directory with the landing page, documentation, fonts and all downloads. Extract it at the static site root, preserving that directory. The CLI source ZIP includes the site sources and release script. Run the release script from a Git checkout with the source files tracked.

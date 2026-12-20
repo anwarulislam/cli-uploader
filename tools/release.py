@@ -13,9 +13,11 @@ dest.mkdir(exist_ok=True, parents=True)
 assets = [Path('README.md'), Path('examples/cartoon.json'), Path('skills/cli-uploader/SKILL.md'),
           Path('skills/cli-uploader/agents/openai.yaml')]
 checksums = []
+downloads = []
 
 
 def record(path):
+    downloads.append(path)
     checksums.append(sha256(path.read_bytes()).hexdigest() + '  ' + path.name)
 
 
@@ -54,7 +56,19 @@ with TemporaryDirectory() as tmp:
 source = dest / 'cli-uploader-source.zip'
 with ZipFile(source, 'w', compression=ZIP_DEFLATED) as archive:
     for item in check_output(['git', 'ls-files', '-z']).decode().split('\0'):
-        if item and not item.startswith(('website/', 'tools/')):
+        if item and not item.startswith('website/downloads/'):
             archive.write(item, 'cli-uploader/' + item)
 record(source)
 (dest / 'SHA256SUMS.txt').write_text('\n'.join(checksums) + '\n')
+
+# Include only versioned site files and downloads generated in this run.
+site_zip = root / 'dist/cli-uploader-website.zip'
+site_zip.parent.mkdir(exist_ok=True)
+site_files = check_output(['git', 'ls-files', '-z', 'website']).decode().split('\0')
+files = [Path(item) for item in site_files if item and not item.startswith('website/downloads/')]
+files += downloads + [dest / 'SHA256SUMS.txt']
+with ZipFile(site_zip, 'w', compression=ZIP_DEFLATED) as archive:
+    for item in files:
+        path = item.resolve().relative_to(root / 'website')
+        archive.write(item, 'cli-uploader/' + path.as_posix())
+print(site_zip)
