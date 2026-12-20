@@ -53,6 +53,13 @@ with TemporaryDirectory() as tmp:
             record(path)
             print(path.name, flush=True)
 
+skill = dest / 'cli-uploader-skill.zip'
+with ZipFile(skill, 'w', compression=ZIP_DEFLATED) as archive:
+    for asset in assets:
+        if asset.parts[0] == 'skills':
+            archive.write(asset, asset.relative_to('skills'))
+record(skill)
+
 source = dest / 'cli-uploader-source.zip'
 with ZipFile(source, 'w', compression=ZIP_DEFLATED) as archive:
     for item in check_output(['git', 'ls-files', '-z']).decode().split('\0'):
