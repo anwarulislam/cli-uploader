@@ -86,3 +86,9 @@ The file hash and YouTube channel ID identify a job. Local SQLite state lives in
 The CLI uses Cobra. `plan.go` and `internal/media` validate inputs. `auth.go` manages Google OAuth and the credential store. `state.go` owns SQLite history and OS file locks. `youtube.go` implements publication. Keep future providers' authentication and media rules separate.
 
 Run `go test ./...` and `go vet ./...`. Tests use tiny video fixtures, temporary databases, mock credentials and local HTTP servers. They require no live account.
+
+## Distribution
+
+From a clean checkout run `python3 tools/release.py` with Python 3 and Go installed. The script runs tests, then cross-compiles the six OS and CPU targets with CGO disabled. It puts ZIP files, the CLI source archive and SHA-256 checksums in `website/downloads/`. Each platform archive includes the executable, setup guide, sample metadata, agent skill and dependency notices.
+
+Serve the contents of `website/` under `/cli-uploader/` after generating the downloads. The page uses relative URLs. Keep that trailing slash or redirect to it. Download artifacts are generated locally and excluded from Git. There is no automatic deployment.
