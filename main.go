@@ -13,7 +13,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-const version = "0.2.0"
+const version = "0.3.0"
 
 type object = map[string]any
 type app struct {
@@ -113,6 +113,7 @@ func (a *app) configure() {
 	cc.Flags().StringVar(&lang, "language", "", "Caption language code")
 	cc.MarkFlagRequired("language")
 	r.AddCommand(a.uploadCommand())
+	r.AddCommand(a.skillCommand())
 }
 func (a *app) online(s *store, subs bool) (youtube, account, error) {
 	ac, e := s.get(a.alias)

@@ -5,7 +5,7 @@ description: Use cli-uploader to validate, upload, schedule, or check local vide
 
 # CLI Uploader
 
-Use the local `cli-uploader` executable. If it isn't on PATH, check `~/.local/bin/cli-uploader`. Use `upload --help` for flags. Version 0.2 supports YouTube only.
+Use the local `cli-uploader` executable. If it isn't on PATH, check `~/.local/bin/cli-uploader`. Use `upload --help` for flags. YouTube is the only supported platform. For setup, see [the installation and sign-in guide](https://anwar.bd/cli-uploader/#auth).
 
 1. Identify the intended final video. If it came from Hyperframes, prefer the selected project's `renders/video.mp4` and verify it is current. Keep source footage and intermediate exports out of the upload.
 2. Check `cli-uploader accounts list --json` and match the channel ID and alias. Use `doctor --account ALIAS --online --json` if verification is needed. If setup is missing, explain the Google Desktop OAuth client requirement. Use `auth youtube --account ALIAS --client-secrets PATH` with the user's local file and add `--captions` only when needed. Let the user complete Google sign-in. Never display credentials or request secrets in chat.
