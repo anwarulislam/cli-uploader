@@ -843,3 +843,11 @@ footer .brand {
     flex: auto;
   }
 }
+
+#agents .actions {
+  flex-wrap: wrap;
+  margin: 16px 0 28px;
+}
+#agents pre code.prompt {
+  white-space: pre-wrap;
+}

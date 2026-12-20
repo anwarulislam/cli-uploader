@@ -1,8 +1,40 @@
 # cli-uploader
 
-A standalone Go CLI for uploading video files to YouTube. It can schedule publication, add captions, resume interrupted uploads and return structured results for an AI agent. YouTube is the only provider in v0.1. The renderer can be Hyperframes or any tool that exports a supported video file.
+A standalone Go CLI for uploading video files to YouTube. It can schedule publication, add captions, resume interrupted uploads and return structured results for an AI agent. YouTube is currently the only provider. The renderer can be Hyperframes or any tool that exports a supported video file.
 
-## Install and preview
+[Website](https://anwar.bd/cli-uploader/) · [Downloads](https://github.com/anwarulislam/cli-uploader/releases/latest) · [Agent skill](https://anwar.bd/cli-uploader/#agents)
+
+## Install
+
+### Homebrew on macOS and Linux
+
+```sh
+brew install anwarulislam/tap/cli-uploader
+```
+
+If Homebrew requires approval, [review the formula](https://github.com/anwarulislam/homebrew-tap/blob/main/Formula/cli-uploader.rb) and run `brew trust --formula anwarulislam/tap/cli-uploader` before installing. Upgrade with `brew update` and `brew upgrade cli-uploader`.
+
+### Scoop on Windows
+
+```powershell
+scoop bucket add anwarulislam https://github.com/anwarulislam/homebrew-tap
+scoop install anwarulislam/cli-uploader
+```
+
+Add the bucket once. Upgrade with `scoop update cli-uploader`.
+
+### Go 1.26 or newer
+
+```sh
+go install github.com/anwarulislam/cli-uploader@latest
+```
+
+Add your Go binary directory to PATH. Run `go env GOBIN` to find it. If empty, use the `bin` directory under `go env GOPATH`.
+
+### [Direct download](https://anwar.bd/cli-uploader/#install)
+
+Compare the ZIP's SHA-256 with `SHA256SUMS.txt` from the same release.
+
 
 For a packaged download, extract the archive for your operating system and CPU. Put the single executable on PATH. On macOS and Linux, run these commands from the extracted directory.
 
@@ -15,17 +47,26 @@ cli-uploader --version
 
 On Windows, add the extracted directory to your user Path or run `./cli-uploader.exe` from that directory. The downloadable builds are unsigned. If your OS requires a signed app, build locally from reviewed source.
 
-To build from this repository, install Go 1.26 or newer. Run from the root on macOS or Linux.
+## Preview a video
 
 ```sh
-go test ./...
-CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o dist/cli-uploader .
-./dist/cli-uploader upload ./video.mp4 --metadata examples/cartoon.json --dry-run --json
+cli-uploader upload ./video.mp4 --title "Office comedy" --dry-run --json
 ```
 
 Replace `video.mp4` with your local video. The preview reads container metadata and hashes the file offline. It never opens the account database or sends media. Built-in readers inspect common track headers without decoding every frame. Duration can be zero for streams without a duration header.
 
-To use the optional agent skill, copy `skills/cli-uploader` into your Codex skills folder. The CLI must be on PATH. Keep a single installed version and avoid running the old Bun client alongside it because the two use different locking mechanisms.
+## Agent skill
+
+Install the CLI and [connect a YouTube channel](#connect-a-youtube-channel). Choose one installer below. Both use the embedded files and work offline.
+
+```sh
+cli-uploader skill install                  # Codex
+cli-uploader skill install --agent claude   # Claude Code
+```
+
+Start a new session and try `$cli-uploader Preview clip.mp4 and suggest a title and tags. Wait for approval before uploading privately.` In Claude Code, use `/cli-uploader` instead of `$cli-uploader`.
+
+For manual setup, [download the standalone skill](https://anwar.bd/cli-uploader/downloads/cli-uploader-skill.zip) and extract its `cli-uploader` directory into `~/.agents/skills/` for Codex or `~/.claude/skills/` for Claude Code. The installer reuses an existing Codex installation under `$CODEX_HOME/skills` or `~/.codex/skills`. After upgrading the CLI, rerun the installer with `--force` to replace changed bundled files. Review local edits first. The skill does not include credentials.
 
 ## Connect a YouTube channel
 
@@ -89,7 +130,9 @@ Run `go test ./...` and `go vet ./...`. Tests use tiny video fixtures, temporary
 
 ## Distribution
 
-From a clean checkout run `python3 tools/release.py` with Python 3 and Go installed. The script runs tests, then cross-compiles the six OS and CPU targets with CGO disabled. It puts ZIP files, the CLI source archive and SHA-256 checksums in `website/downloads/`. Each platform archive includes the executable, setup guide, sample metadata, agent skill and dependency notices.
+To publish, update the version in `main.go`, `website/index.html` and `website/site.js`, commit, and push the matching `vX.Y.Z` tag. GitHub Actions tests all three systems before publishing the binaries, standalone skill, source, checksums and deployable site to GitHub Releases. The [package repository](https://github.com/anwarulislam/homebrew-tap) checks stable releases every six hours or on manual dispatch.
+
+For a local build, from a clean checkout run `python3 tools/release.py` with Python 3 and Go installed. The script runs tests, then cross-compiles the six OS and CPU targets with CGO disabled. It puts ZIP files, the CLI source archive and SHA-256 checksums in `website/downloads/`. Each platform archive includes the executable, setup guide, sample metadata, agent skill and dependency notices.
 
 Serve the contents of `website/` under `/cli-uploader/` after generating the downloads. The page uses relative URLs. Keep that trailing slash or redirect to it. Download artifacts are generated locally and excluded from Git. There is no automatic deployment.
 
@@ -97,10 +140,11 @@ For deployment, the same build produces `dist/cli-uploader-website.zip`. It cont
 
 ### Publish to anwar.bd
 
-With Wrangler authenticated for the anwar.bd zone, stage the release ZIP in an empty directory. Run from the repository root after `python3 tools/release.py`.
+With Wrangler authenticated for the anwar.bd zone, stage the release ZIP in an empty directory. Use the archive from GitHub so all downloads match the published checksums. Run these commands from the repository root.
 
 ```sh
-mkdir dist/site
+mkdir -p dist/site
+gh release download --pattern cli-uploader-website.zip --dir dist --clobber
 unzip -q dist/cli-uploader-website.zip -d dist/site
 (cd dist/site/cli-uploader/downloads && shasum -a 256 -c SHA256SUMS.txt)
 wrangler deploy --dry-run

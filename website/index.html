@@ -26,15 +26,15 @@
         <a class="brand" href="#top"
           ><img src="./logo.svg" width="28" height="28" alt="" />cli-uploader</a
         >
-        <span class="version">v0.2.0</span>
+        <span class="version">v0.3.0</span>
         <nav aria-label="Main">
-          <a href="#install">Install</a><a href="#usage">Usage</a><a href="#reference">Reference</a>
+          <a href="#install">Install</a><a href="#usage">Usage</a><a href="#agents">Agent skill</a>
         </nav>
-        <a class="source" href="./downloads/cli-uploader-source.zip" download>
+        <a class="source" href="https://github.com/anwarulislam/cli-uploader">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18" />
           </svg>
-          Source<span class="long">.zip</span>
+          GitHub
         </a>
       </div>
     </header>
@@ -126,7 +126,26 @@
         <article>
           <section id="install">
             <h2>Installation</h2>
-            <p>Choose your operating system and processor. The binary includes its own media readers.</p>
+            <p>
+              Install with a package manager or download a single executable. No separate runtime or
+              FFmpeg needed.
+            </p>
+            <h3>Homebrew · macOS and Linux</h3>
+            <p class="small">
+              If Homebrew asks for trust,
+              <a href="https://github.com/anwarulislam/homebrew-tap/blob/main/Formula/cli-uploader.rb"
+                >review the formula</a
+              >
+              and run <code>brew trust --formula anwarulislam/tap/cli-uploader</code>.
+            </p>
+            <pre><code>brew install anwarulislam/tap/cli-uploader</code></pre>
+            <h3>Scoop · Windows</h3>
+            <pre><code>scoop bucket add anwarulislam https://github.com/anwarulislam/homebrew-tap
+scoop install anwarulislam/cli-uploader</code></pre>
+            <h3>Go 1.26+ · All platforms</h3>
+            <pre><code>go install github.com/anwarulislam/cli-uploader@latest</code></pre>
+            <h3>Direct download</h3>
+            <p>Choose your operating system and processor.</p>
             <div class="setup">
               <div class="os" role="group" aria-label="Operating system">
                 <button type="button" data-os="darwin" aria-pressed="true">macOS</button>
@@ -287,12 +306,37 @@ cli-uploader status VIDEO_ID_HERE</code></pre>
             <pre><code>cli-uploader captions VIDEO_ID_HERE english.srt --language en</code></pre>
           </section>
           <section id="agents">
-            <h2>Use with AI agents</h2>
+            <h2>AI agent skill</h2>
             <p>
-              Copy the extracted <code>skills/cli-uploader</code> folder into
-              <code>~/.codex/skills/</code> and make sure the agent can find the executable. In a new
-              session, ask <b>“Use $cli-uploader to preview clip.mp4 for my studio account.”</b>
+              Install the CLI and <a href="#auth">connect YouTube</a> once. Then choose your agent. The
+              built-in installer works offline.
             </p>
+            <h3>Codex</h3>
+            <pre><code>cli-uploader skill install</code></pre>
+            <p>In a new session, try this prompt.</p>
+            <pre><code class="prompt">$cli-uploader Preview clip.mp4, suggest a title and tags, and wait for my approval before uploading privately.</code></pre>
+            <h3>Claude Code</h3>
+            <pre><code>cli-uploader skill install --agent claude</code></pre>
+            <p>
+              Start a new session and type <code>/cli-uploader</code> followed by your upload request.
+            </p>
+            <h3>Manual installation</h3>
+            <p>
+              Extract the <code>cli-uploader</code> folder into <code>~/.agents/skills/</code> for Codex
+              or <code>~/.claude/skills/</code> for Claude Code. Keep the executable on your agent’s
+              PATH.
+            </p>
+            <div class="actions">
+              <a class="btn" href="./downloads/cli-uploader-skill.zip" download
+                ><svg><use href="#download" /></svg>Download skill</a
+              >
+              <a
+                class="secondary"
+                href="https://github.com/anwarulislam/cli-uploader/blob/main/skills/cli-uploader/SKILL.md"
+                >Read SKILL.md ↗</a
+              >
+            </div>
+            <h3>How the skill previews an upload</h3>
             <pre><code>cli-uploader upload clip.mp4 --account studio --metadata video.json --dry-run --json</code></pre>
             <p>
               Read <code>data.video.sha256</code> and review the intended channel and publication
@@ -313,6 +357,11 @@ cli-uploader status VIDEO_ID_HERE</code></pre>
               the installed version and <code>--account ALIAS</code> to select a channel.
             </p>
             <dl>
+              <dt>skill install [--agent codex|claude]</dt>
+              <dd>
+                Install the bundled skill. Use <code>--force</code> to replace changed skill files after
+                reviewing them.
+              </dd>
               <dt>auth youtube --client-secrets FILE</dt>
               <dd>
                 Connect or refresh an alias. Add <code>--captions</code> to request the extra scope.
