@@ -94,3 +94,17 @@ From a clean checkout run `python3 tools/release.py` with Python 3 and Go instal
 Serve the contents of `website/` under `/cli-uploader/` after generating the downloads. The page uses relative URLs. Keep that trailing slash or redirect to it. Download artifacts are generated locally and excluded from Git. There is no automatic deployment.
 
 For deployment, the same build produces `dist/cli-uploader-website.zip`. It contains a top-level `cli-uploader/` directory with the landing page, documentation, fonts and all downloads. Extract it at the static site root, preserving that directory. The CLI source ZIP includes the site sources and release script. Run the release script from a Git checkout with the source files tracked.
+
+### Publish to anwar.bd
+
+With Wrangler authenticated for the anwar.bd zone, stage the release ZIP in an empty directory. Run from the repository root after `python3 tools/release.py`.
+
+```sh
+mkdir dist/site
+unzip -q dist/cli-uploader-website.zip -d dist/site
+(cd dist/site/cli-uploader/downloads && shasum -a 256 -c SHA256SUMS.txt)
+wrangler deploy --dry-run
+wrangler deploy
+```
+
+Move the previous `dist/site` aside before staging another release to prevent stale files. Only the two HTTPS routes for `/cli-uploader` and its subtree belong to this static Worker.

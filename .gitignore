@@ -9,3 +9,5 @@ credentials*.json
 /cli-uploader
 /cli-uploader.exe
 /website/downloads/
+
+/.wrangler/
