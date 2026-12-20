@@ -43,6 +43,7 @@ type metadata struct {
 	Synthetic   *bool    `json:"syntheticMedia,omitempty"`
 	Captions    string   `json:"captions,omitempty"`
 	Language    string   `json:"language,omitempty"`
+	ShareToFeed *bool    `json:"shareToFeed,omitempty"`
 	Notify      bool     `json:"notifySubscribers"`
 }
 type video struct {
@@ -80,7 +81,16 @@ func readMeta(file, platform string) (metadata, error) {
 		return m, fail("INVALID_FILE", "Expected a JSON object with valid metadata fields")
 	}
 	for k, v := range fields {
-		if platform != "youtube" && k != "title" && k != "description" && !(platform == "facebook" && (k == "visibility" || k == "schedule")) {
+		allowed := k == "title" || k == "description"
+		switch platform {
+		case "youtube":
+			allowed = !strings.EqualFold(k, "shareToFeed")
+		case "instagram":
+			allowed = allowed || k == "visibility" || k == "shareToFeed"
+		case "facebook":
+			allowed = allowed || k == "visibility" || k == "schedule"
+		}
+		if !allowed {
 			return m, fail("VALIDATION", "Unsupported metadata field for "+platform+": "+k)
 		}
 		if string(v) == "null" {

@@ -124,20 +124,28 @@ func newFacebook(page, token string) facebook {
 	}
 }
 
-func (s *store) loginFacebook(name, page, path string) (account, error) {
+func readMetaToken(path string) (string, error) {
 	f := os.Stdin
 	if path != "-" {
 		var e error
 		f, e = os.Open(path)
 		if e != nil {
-			return account{}, e
+			return "", e
 		}
 		defer f.Close()
 	}
 	raw, e := io.ReadAll(io.LimitReader(f, 16385))
 	token := strings.TrimSpace(strings.TrimPrefix(string(raw), "\uFEFF"))
 	if e != nil || len(raw) > 16384 || token == "" || strings.ContainsAny(token, " \r\n\t") {
-		return account{}, fail("INVALID_FILE", "Expected a plain-text Facebook Page access token")
+		return "", fail("INVALID_FILE", "Expected a plain-text Meta access token")
+	}
+	return token, nil
+}
+
+func (s *store) loginFacebook(name, page, path string) (account, error) {
+	token, e := readMetaToken(path)
+	if e != nil {
+		return account{}, e
 	}
 	a, e := newFacebook(page, token).verify(name)
 	if e != nil {
@@ -180,33 +188,41 @@ func (fb facebook) get(path string, out any) error {
 }
 
 func (fb facebook) do(req *http.Request, out any) error {
-	req.Header.Set("Authorization", "Bearer "+fb.token)
-	r, e := fb.client.Do(req)
+	return graphRequest(fb.client, req, "Bearer "+fb.token, "Facebook", out)
+}
+
+func graphRequest(client *http.Client, req *http.Request, authorization, provider string, out any) error {
+	req.Header.Set("Authorization", authorization)
+	code := strings.ToUpper(provider)
+	r, e := client.Do(req)
 	if e != nil {
-		return fail("NETWORK", "Facebook request failed. Check connectivity.")
+		return fail("NETWORK", provider+" request failed. Check connectivity.")
 	}
 	defer r.Body.Close()
 	var body struct{ Error *struct{ Code int } }
 	raw, e := io.ReadAll(io.LimitReader(r.Body, 1<<20))
 	if e != nil || json.Unmarshal(raw, &body) != nil {
-		return fail("FACEBOOK", "Unreadable Facebook response")
+		return fail(code, "Unreadable "+provider+" response")
 	}
 	if r.StatusCode/100 != 2 || body.Error != nil {
 		// Graph error messages may echo credentials. Return only numeric identifiers.
-		msg := fmt.Sprintf("Facebook returned HTTP %d", r.StatusCode)
+		msg := fmt.Sprintf("%s returned HTTP %d", provider, r.StatusCode)
 		if body.Error != nil {
 			switch body.Error.Code {
 			case 190:
-				return fail("AUTH", "Facebook token expired or invalid. Run auth facebook with a fresh Page access token.")
+				return fail("AUTH", provider+" token expired or invalid. Run auth "+strings.ToLower(provider)+" with a fresh token.")
 			case 10, 200:
+				if provider == "Instagram" {
+					return fail("SCOPE", "Check instagram_basic, instagram_content_publish and access to the linked Page")
+				}
 				return fail("SCOPE", "Check the Facebook app permissions and Page content creation access")
 			}
 			msg += fmt.Sprintf(" (Graph error %d)", body.Error.Code)
 		}
-		return fail("FACEBOOK", msg)
+		return fail(code, msg)
 	}
 	if json.Unmarshal(raw, out) != nil {
-		return fail("FACEBOOK", "Unexpected Facebook response")
+		return fail(code, "Unexpected "+provider+" response")
 	}
 	return nil
 }

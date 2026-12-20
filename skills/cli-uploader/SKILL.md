@@ -1,11 +1,17 @@
 ---
 name: cli-uploader
-description: Use cli-uploader to validate, upload, schedule, or check local videos and Shorts on YouTube and Facebook Pages, or prepare a Facebook profile post for manual sharing. YouTube supports custom thumbnails and SRT or WebVTT captions. Use for publishing requests and upload troubleshooting. Rendering a video alone does not imply publishing it.
+description: Use cli-uploader to validate, upload, schedule, or check local videos and Shorts on YouTube and Facebook Pages, publish Instagram Reels, or prepare a Facebook profile post for manual sharing. YouTube supports custom thumbnails and SRT or WebVTT captions. Use for publishing requests and upload troubleshooting. Rendering a video alone does not imply publishing it.
 ---
 
 # CLI Uploader
 
 Use the local `cli-uploader` executable. If it isn't on PATH, check `~/.local/bin/cli-uploader`. Use `upload --help` for flags. YouTube is the default. Always confirm the destination and publication settings before sending media. Never display credentials or request secrets in chat. For setup, see [the installation and sign-in guide](https://anwar.bd/cli-uploader/#auth).
+
+## Instagram Reels
+
+- Follow the [Instagram setup guide](https://anwar.bd/cli-uploader/#instagram). A Business or Creator account linked to a Page is required. Use `auth instagram --account ALIAS --page-id PAGE_ID --token-file PATH` or `auth instagram --account ALIAS --facebook-account PAGE_ALIAS` with Instagram publishing permissions. Verify the username and Instagram ID with `doctor --account ALIAS --online --json`.
+- Preview `cli-uploader upload VIDEO --platform instagram --account ALIAS --description TEXT --visibility public --dry-run --json`. Review the exact caption, including hashtags and optional title. Use `--share-to-feed` only if requested. Instagram publishes publicly as soon as processing finishes. Drafts and scheduling are unsupported.
+- With authorization for immediate publication, replace `--dry-run` with `--expect-sha256 HASH` from `data.video.sha256`. Check `status MEDIA_ID --account ALIAS --json` for the published link. For uncertain outcomes, preserve the container ID and inspect `status CONTAINER_ID --container --account ALIAS --json` and the profile. Never retry a published Reel.
 
 ## Facebook
 
@@ -31,5 +37,5 @@ For a cover change, use the CLI directly. Read `cli-uploader thumbnail ID --acco
 
 - Read the single JSON result and exit code. For INTERRUPTED, retry the identical command once within the approved scope. If it still fails, stop and report the saved session.
 - For DUPLICATE or PARTIAL, preserve the video ID. Never reupload to fix captions. Check the existing tracks in Studio before adding a missing one with `cli-uploader captions ID FILE --language en --account ALIAS --json`.
-- For EXPIRED, CONFLICT, an unknown outcome or a changed fingerprint, inspect `history --json` and verify YouTube Studio or Meta Business Suite before considering another transfer. Do not clear pending records automatically.
+- For EXPIRED, CONFLICT, an unknown outcome or a changed fingerprint, inspect `history --json` and verify YouTube Studio, Meta Business Suite or Instagram before considering another transfer. Do not clear pending records automatically.
 

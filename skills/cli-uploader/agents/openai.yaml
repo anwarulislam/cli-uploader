@@ -1,4 +1,4 @@
 interface:
   display_name: "CLI Uploader"
-  short_description: "Upload videos to YouTube and Facebook Pages"
+  short_description: "Publish to YouTube, Facebook and Instagram Reels"
   default_prompt: "Use $cli-uploader to preview my finished video and confirm where to publish it."

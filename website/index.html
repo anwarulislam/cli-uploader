@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>cli-uploader — Upload to YouTube and Facebook from your terminal</title>
+    <title>cli-uploader — Upload to YouTube, Facebook and Instagram</title>
     <meta
       name="description"
-      content="Install cli-uploader for macOS, Linux or Windows. Upload and schedule videos on YouTube and Facebook Pages from your terminal or AI agent."
+      content="Install cli-uploader for macOS, Linux or Windows. Publish videos to YouTube, Facebook Pages and Instagram Reels from your terminal or AI agent."
     />
     <link rel="canonical" href="https://anwar.bd/cli-uploader/" />
     <link rel="icon" href="./logo.svg" />
@@ -26,7 +26,7 @@
         <a class="brand" href="#top"
           ><img src="./logo.svg" width="28" height="28" alt="" />cli-uploader</a
         >
-        <span class="version">v0.5.0</span>
+        <span class="version">v0.6.0</span>
         <nav aria-label="Main">
           <a href="#install">Install</a><a href="#usage">Usage</a><a href="#agents">Agent skill</a>
         </nav>
@@ -43,7 +43,7 @@
         <div class="wrap hero">
           <div class="intro">
             <h1>cli-uploader<span class="cursor" aria-hidden="true"></span></h1>
-            <p>Upload and schedule videos on YouTube and Facebook Pages from your terminal.</p>
+            <p>Publish videos to YouTube, Facebook Pages and Instagram Reels from your terminal.</p>
             <p class="sub">
               One Go binary with resumable uploads, offline previews, and JSON output for scripts and AI
               agents.
@@ -119,8 +119,9 @@
           <strong>Getting started</strong>
           <a href="#install" class="active">Installation</a><a href="#usage">First preview</a
           ><a href="#auth">YouTube sign-in</a><a href="#facebook">Facebook Page token</a>
+          <a href="#instagram">Instagram setup</a>
           <strong>Workflows</strong>
-          <a href="#facebook-upload">Facebook uploads</a><a href="#upload">YouTube uploads</a
+          <a href="#reels">Instagram Reels</a><a href="#facebook-upload">Facebook uploads</a><a href="#upload">YouTube uploads</a
           ><a href="#metadata">Metadata &amp; captions</a
           ><a href="#thumbnails">Thumbnails</a><a href="#agents">AI agents</a> <strong>Reference</strong
           ><a href="#reference">Commands &amp; flags</a><a href="#recovery">Troubleshooting</a>
@@ -198,7 +199,7 @@ cli-uploader --version</code></pre>
                 Use <code>shasum -a 256 FILE.tar.gz</code> on macOS,
                 <code>sha256sum FILE.tar.gz</code> on Linux or <code>Get-FileHash FILE.zip</code> in
                 PowerShell. Builds are unsigned. If required by your device, review and build the
-                <a href="https://github.com/anwarulislam/cli-uploader/archive/refs/tags/v0.5.0.tar.gz"
+                <a href="https://github.com/anwarulislam/cli-uploader/archive/refs/tags/v0.6.0.tar.gz"
                   >source</a
                 >
                 locally with Go 1.26 or newer. In the extracted project folder run
@@ -220,8 +221,9 @@ cli-uploader --version</code></pre>
               Short.
             </p>
             <p>
-              Next, <a href="#auth">connect YouTube</a> or
-              <a href="#facebook">get a Facebook Page token</a>. For a personal profile,
+              Next, connect <a href="#auth">YouTube</a>, a
+              <a href="#facebook">Facebook Page</a> or <a href="#instagram">Instagram</a>.
+              For a personal Facebook profile,
               <a href="#facebook-profile">skip sign-in</a>.
             </p>
           </section>
@@ -383,6 +385,142 @@ cli-uploader doctor --account my-page --online --json</code></pre>
               </p>
             </details>
           </section>
+          <section id="instagram">
+            <h2>Connect Instagram</h2>
+            <p>
+              Publish a Reel straight from your computer with <a href="#install">cli-uploader v0.6.0
+              or later</a>. The CLI uses
+              <a href="https://github.com/fbsamples/reels_publishing_apis/tree/main/insta_reels_publishing_api_sample">Meta’s local video upload flow</a>.
+              It needs an Instagram <strong>Business or Creator</strong> account linked to a
+              Facebook Page. You don’t need to host your video online.
+            </p>
+            <p>
+              Already connected a Page with Instagram publishing permissions?
+              <a href="#instagram-existing">Use its saved token</a>. Otherwise, follow these steps.
+            </p>
+            <h3>1. Link your Instagram account and Page</h3>
+            <p>
+              On Instagram, open your profile and choose <b>Edit profile</b>. Under the professional
+              account information, choose <b>Page</b>, sign in to Facebook and select the Page you
+              manage. If you use a personal account, switch to a professional account first.
+              Make sure you have permission to create content on that Page.
+            </p>
+            <h3>2. Generate a Facebook user token</h3>
+            <ol>
+              <li>
+                In <a href="https://developers.facebook.com/apps/">Meta for Developers</a>, open
+                your app or create one. Add the use case for managing Instagram messages and content.
+                Choose <strong>Instagram API with Facebook Login</strong> for this flow.
+              </li>
+              <li>
+                Under <b>Use cases</b>, open <b>Customize</b> and enable
+                <code>instagram_basic</code>, <code>instagram_content_publish</code>,
+                <code>pages_show_list</code> and <code>pages_read_engagement</code>.
+                You may need to add the Page management use case to see the Page permissions.
+              </li>
+              <li>
+                In <a href="https://developers.facebook.com/tools/explorer/">Graph API Explorer</a>,
+                select the same app. Choose <b>Get User Access Token</b>, select the four permissions
+                and click <b>Generate Access Token</b>. Allow access to the Page and Instagram account.
+              </li>
+              <li>
+                Select <b>GET</b> and submit this path to find your linked accounts.
+              </li>
+            </ol>
+            <pre><code>me/accounts?fields=id,name,instagram_business_account{id,username}</code></pre>
+            <p>
+              Find the entry with your Instagram username. Use the <strong>outer Page ID</strong>
+              for <code>--page-id</code>. The nested <code>instagram_business_account.id</code>
+              is the Instagram ID you’ll verify later.
+            </p>
+            <h3>3. Save the token and sign in</h3>
+            <p>
+              Copy the <strong>user token from Explorer’s Access Token field</strong>. Save just
+              that value as a private UTF-8 text file named <code>instagram-token.txt</code> in your
+              home folder. Keep it out of Git, chat and shell history. On macOS or Linux run
+              <code>chmod 600 "$HOME/instagram-token.txt"</code>.
+            </p>
+            <p>
+              Replace <code>123456789</code> with the Page ID. Use a new alias such as
+              <code>my-reels</code> even if you already upload to the linked Page.
+            </p>
+            <pre><code>cli-uploader auth instagram --account my-reels --page-id 123456789 --token-file "$HOME/instagram-token.txt"</code></pre>
+            <h3 id="instagram-existing">Alternative for a saved Facebook Page</h3>
+            <p>
+              If the Page token already has the Instagram permissions above, you can copy it from
+              the Page alias instead of using a token file. Replace <code>my-page</code> with the
+              alias from <code>cli-uploader accounts list</code>.
+            </p>
+            <pre><code>cli-uploader auth instagram --account my-reels --facebook-account my-page</code></pre>
+            <h3>4. Verify the Instagram account</h3>
+            <pre><code>cli-uploader doctor --account my-reels --online --json</code></pre>
+            <p>
+              Check for <code>"verified": true</code>, your <code>@username</code> in
+              <code>account.title</code> and the Instagram ID in <code>account.channelId</code>.
+              This verifies the account link. Meta checks publishing permission during upload.
+              The token is now in your OS credential store. Delete the temporary file if you used one.
+            </p>
+            <details>
+              <summary>Missing account, permissions or expired token?</summary>
+              <p>
+                If the nested account is missing, check the Page connection, the assets selected
+                during consent and <code>instagram_basic</code>. For <code>SCOPE</code>, check
+                <code>instagram_content_publish</code> in the
+                <a href="https://developers.facebook.com/tools/debug/accesstoken/">Access Token Debugger</a>.
+                A token issued before adding permissions needs fresh consent. If the app is in
+                development, use an account with an app role.
+              </p>
+              <p>
+                For <code>AUTH</code>, sign in again with a fresh token and the same Instagram alias.
+                Each alias stores its own credential. Updating a Facebook alias leaves the Instagram
+                copy unchanged. Use <code>cli-uploader accounts remove my-reels</code> to forget it locally.
+              </p>
+            </details>
+          </section>
+          <section id="reels">
+            <h2>Publish an Instagram Reel</h2>
+            <p>
+              Use an MP4 or MOV with H.264 or HEVC video, 3 seconds to 15 minutes long, up to
+              1 GB and 1920 pixels wide. A vertical 9:16 video works well. The preview checks
+              container headers and file size. Meta performs the final encoding and audio checks.
+            </p>
+            <h3>Preview offline</h3>
+            <pre><code>cli-uploader upload clip.mp4 -p instagram -a my-reels --description "Behind the scenes #studio" --visibility public --dry-run --json</code></pre>
+            <p>
+              Check the alias and caption. You can include hashtags in <code>--description</code>.
+              An optional <code>--title</code> goes above it, separated by a blank line.
+              Keep the combined caption within 2,200 characters. Add <code>--share-to-feed</code>
+              to also share to the feed. The default is Reels only. JSON metadata accepts
+              <code>title</code>, <code>description</code>, <code>visibility</code> and
+              <code>shareToFeed</code>.
+            </p>
+            <h3>Publish now</h3>
+            <p>
+              <strong>This posts publicly as soon as processing finishes.</strong> Reels require
+              public visibility. This command has no draft or scheduling mode.
+              Replace <code>HASH</code> with <code>data.video.sha256</code> from your preview.
+              Keep the same caption and feed settings.
+            </p>
+            <pre><code>cli-uploader upload clip.mp4 -p instagram -a my-reels --description "Behind the scenes #studio" --visibility public --expect-sha256 HASH --json</code></pre>
+            <p>
+              Use the returned <code>data.videoId</code> to look up the published Reel and its link.
+            </p>
+            <pre><code>cli-uploader status MEDIA_ID -a my-reels --json</code></pre>
+            <details>
+              <summary>Still processing or unsure whether the Reel went live?</summary>
+              <p>
+                If you get <code>INTERRUPTED</code>, repeat the identical upload command to continue
+                waiting on the same container. To check progress without publishing, use
+                <code>error.details.containerId</code> in the next command.
+              </p>
+              <pre><code>cli-uploader status CONTAINER_ID --container -a my-reels --json</code></pre>
+              <p>
+                <code>FINISHED</code> means the video is ready to publish.
+                <code>PUBLISHED</code> means it was posted. For <code>CONFLICT</code>, inspect
+                the profile and <code>cli-uploader history</code> before retrying or clearing anything.
+              </p>
+            </details>
+          </section>
           <section id="facebook-upload">
             <h2>Upload to Facebook</h2>
             <h3>Preview a Page draft</h3>
@@ -510,8 +648,9 @@ cli-uploader status VIDEO_ID_HERE</code></pre>
           <section id="agents">
             <h2>AI agent skill</h2>
             <p>
-              Install the CLI and connect <a href="#auth">YouTube</a> or a
-              <a href="#facebook">Facebook Page</a>. Then choose your agent.
+              Install the CLI and connect <a href="#auth">YouTube</a>, a
+              <a href="#facebook">Facebook Page</a> or <a href="#instagram">Instagram</a>.
+              Then choose your agent.
               The built-in installer works offline.
             </p>
             <h3>Codex</h3>
@@ -557,7 +696,7 @@ cli-uploader status VIDEO_ID_HERE</code></pre>
             <h2>Command reference</h2>
             <p>
               Run <code>cli-uploader COMMAND --help</code> to see options. Use <code>--version</code> for
-              the installed version and <code>--account ALIAS</code> to select a channel or Page.
+              the installed version and <code>--account ALIAS</code> to select a connected account.
             </p>
             <dl>
               <dt>skill install [--agent codex|claude]</dt>
@@ -571,19 +710,21 @@ cli-uploader status VIDEO_ID_HERE</code></pre>
               </dd>
               <dt>auth facebook --page-id ID --token-file FILE</dt>
               <dd>Connect a Facebook Page. Use <code>-</code> to read a token from stdin.</dd>
+              <dt>auth instagram --page-id ID --token-file FILE</dt>
+              <dd>Connect a professional account. You can also use <code>--facebook-account ALIAS</code> on its own.</dd>
               <dt>accounts list</dt>
-              <dd>List platforms, channel or Page IDs and aliases offline.</dd>
+              <dd>List platforms, account IDs and aliases offline.</dd>
               <dt>accounts remove ALIAS</dt>
               <dd>
                 Forget the local credential and alias. History remains. Revoke the Google grant in Google
                 Account settings.
               </dd>
               <dt>doctor [--online]</dt>
-              <dd>Show local readiness or verify the channel or Page.</dd>
+              <dd>Show local readiness or verify the connected account.</dd>
               <dt>upload FILE</dt>
-              <dd>Upload or resume on YouTube or Facebook Pages, or prepare a profile post.</dd>
+              <dd>Upload to YouTube, Facebook Pages or Instagram Reels, or prepare a Facebook profile post.</dd>
               <dt>status VIDEO_ID</dt>
-              <dd>Fetch processing and privacy details.</dd>
+              <dd>Check a video. Add <code>--container</code> to check an Instagram container.</dd>
               <dt>thumbnail VIDEO_ID [IMAGE]</dt>
               <dd>
                 Read existing thumbnail URLs or set a PNG or JPEG. Use <code>--dry-run</code> with an
@@ -595,7 +736,7 @@ cli-uploader status VIDEO_ID_HERE</code></pre>
               <dd>List the 100 most recent local jobs.</dd>
               <dt>clear-pending FINGERPRINT --checked-studio</dt>
               <dd>
-                Discard an idle unfinished session only after confirming the video is absent in Studio or Meta Business Suite.
+                Discard an idle unfinished session only after confirming the video is absent from the destination.
               </dd>
             </dl>
             <details>
@@ -634,9 +775,8 @@ cli-uploader status VIDEO_ID_HERE</code></pre>
             <details>
               <summary>Duplicate, expired or conflicting upload</summary>
               <p>
-                Check <code>history</code> and YouTube Studio or Meta Business Suite before trying again. A duplicate returns
-                the prior ID. Resume with the original metadata. Only if a stale job never reached
-                Studio, use <code>clear-pending</code> with the full fingerprint from history. Never
+                Check <code>history</code> and the destination account before trying again. A duplicate returns
+                the prior ID. Resume with the original metadata. Only if you have confirmed the video is absent, use <code>clear-pending</code> with the full fingerprint from history. Never
                 clear a record just to retry a subtitle track.
               </p>
             </details>

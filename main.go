@@ -13,7 +13,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-const version = "0.5.0"
+const version = "0.6.0"
 
 type object = map[string]any
 type app struct {
@@ -29,8 +29,8 @@ func (a *app) cmd(parent *cobra.Command, use, desc string, n int, h handler) *co
 		if !aliasRE.MatchString(a.alias) {
 			return fail("USAGE", "Use a short account alias with letters, digits, underscores or hyphens")
 		}
-		if c.Name() == "auth" && args[0] != "youtube" && args[0] != "facebook" {
-			return fail("USAGE", "Choose youtube or facebook (Pages only)")
+		if c.Name() == "auth" && args[0] != "youtube" && args[0] != "facebook" && args[0] != "instagram" {
+			return fail("USAGE", "Choose youtube, facebook (Pages) or instagram (professional accounts)")
 		}
 		if c.Name() == "captions" && !idRE.MatchString(args[0]) {
 			return fail("USAGE", "Use the 11-character YouTube video ID")
@@ -49,12 +49,21 @@ func (a *app) cmd(parent *cobra.Command, use, desc string, n int, h handler) *co
 func (a *app) configure() {
 	r := a.root
 	r.PersistentFlags().BoolVar(&a.json, "json", false, "Return a single JSON result")
-	r.PersistentFlags().StringVarP(&a.alias, "account", "a", "default", "Local channel or Page alias")
+	r.PersistentFlags().StringVarP(&a.alias, "account", "a", "default", "Local account alias")
 	r.CompletionOptions.DisableDefaultCmd = true
 	var path, lang string
 	var captions, online, checked bool
-	var pageID, tokenFile string
-	auth := a.cmd(r, "auth PLATFORM", "Connect a YouTube channel or Facebook Page", 1, func(s *store, args []string) (any, error) {
+	var pageID, tokenFile, facebookAlias string
+	auth := a.cmd(r, "auth PLATFORM", "Connect YouTube, a Facebook Page or Instagram", 1, func(s *store, args []string) (any, error) {
+		if args[0] == "instagram" {
+			if path != "" || captions || (facebookAlias == "" && (tokenFile == "" || !digits.MatchString(pageID))) || (facebookAlias != "" && (tokenFile != "" || pageID != "")) {
+				return nil, fail("USAGE", "Use auth instagram with --page-id ID --token-file FILE or --facebook-account ALIAS")
+			}
+			return s.loginInstagram(a.alias, pageID, tokenFile, facebookAlias)
+		}
+		if facebookAlias != "" {
+			return nil, fail("USAGE", "--facebook-account is for auth instagram")
+		}
 		if args[0] == "facebook" {
 			if path != "" || captions || !digits.MatchString(pageID) || tokenFile == "" {
 				return nil, fail("USAGE", "Use auth facebook --page-id ID --token-file FILE with a Page access token")
@@ -67,9 +76,12 @@ func (a *app) configure() {
 		return s.login(a.alias, path, captions)
 	})
 	auth.Example = `  cli-uploader auth youtube --client-secrets client_secret.json
-  cli-uploader auth facebook --account studio --page-id 123456789 --token-file page-token.txt`
+  cli-uploader auth facebook --account studio --page-id 123456789 --token-file page-token.txt
+  cli-uploader auth instagram --account reels --page-id 123456789 --token-file instagram-token.txt
+  cli-uploader auth instagram --account reels --facebook-account studio`
+	auth.Flags().StringVar(&facebookAlias, "facebook-account", "", "Copy a connected Page token with Instagram permissions")
 	auth.Flags().StringVar(&pageID, "page-id", "", "Numeric Facebook Page ID")
-	auth.Flags().StringVar(&tokenFile, "token-file", "", "Facebook Page access token file, or - for stdin")
+	auth.Flags().StringVar(&tokenFile, "token-file", "", "Meta access token file, or - for stdin")
 	auth.Flags().StringVar(&path, "client-secrets", "", "Desktop OAuth client JSON path")
 	auth.Flags().BoolVar(&captions, "captions", false, "Also request caption management access")
 	accounts := &cobra.Command{Use: "accounts", Short: "Manage local account aliases"}
@@ -91,11 +103,14 @@ func (a *app) configure() {
 		}
 		if online {
 			if saved == nil {
-				return nil, fail("ACCOUNT", "Connect an account with auth youtube or auth facebook first")
+				return nil, fail("ACCOUNT", "Connect an account with auth youtube, auth facebook or auth instagram first")
 			}
-			if saved.Platform == "facebook" {
+			switch saved.Platform {
+			case "instagram":
+				_, e = connectInstagram(*saved)
+			case "facebook":
 				_, e = connectFacebook(*saved)
-			} else {
+			default:
 				_, e = connect(*saved)
 			}
 			if e != nil {
@@ -104,19 +119,37 @@ func (a *app) configure() {
 		}
 		return object{"version": version, "media": "built-in", "account": saved, "ready": saved != nil, "verified": online}, nil
 	})
-	d.Flags().BoolVar(&online, "online", false, "Verify the connected channel or Page")
+	d.Flags().BoolVar(&online, "online", false, "Verify the connected account")
 	a.cmd(r, "history", "Show up to 100 recent jobs", 0, func(s *store, _ []string) (any, error) { return s.history() })
-	clear := a.cmd(r, "clear-pending FINGERPRINT", "Discard a pending session after checking Studio or Meta Business Suite", 1, func(s *store, args []string) (any, error) {
+	clear := a.cmd(r, "clear-pending FINGERPRINT", "Discard a pending session after checking Studio, Meta Business Suite or Instagram", 1, func(s *store, args []string) (any, error) {
 		if !checked {
-			return nil, fail("USAGE", "Verify absence in Studio or Meta Business Suite first, then pass --checked-studio")
+			return nil, fail("USAGE", "Verify absence in Studio, Meta Business Suite or Instagram first, then pass --checked-studio")
 		}
 		return object{"cleared": args[0]}, s.clear(args[0])
 	})
-	clear.Flags().BoolVar(&checked, "checked-studio", false, "Confirm video is absent from Studio or Meta Business Suite")
-	a.cmd(r, "status VIDEO_ID", "Check processing and visibility", 1, func(s *store, args []string) (any, error) {
+	clear.Flags().BoolVar(&checked, "checked-studio", false, "Confirm video is absent from Studio, Meta Business Suite or Instagram")
+	var container bool
+	status := a.cmd(r, "status VIDEO_ID", "Check processing and visibility", 1, func(s *store, args []string) (any, error) {
 		ac, e := s.get(a.alias)
 		if e != nil {
 			return nil, e
+		}
+		if ac.Platform == "instagram" {
+			if !digits.MatchString(args[0]) {
+				return nil, fail("USAGE", "Use a numeric Instagram media or container ID")
+			}
+			ig, e := connectInstagram(ac)
+			if e != nil {
+				return nil, e
+			}
+			if container {
+				code, e := ig.containerStatus(args[0])
+				return object{"containerId": args[0], "status": code}, e
+			}
+			return ig.status(args[0])
+		}
+		if container {
+			return nil, fail("USAGE", "--container is for Instagram only")
 		}
 		if ac.Platform == "facebook" {
 			if !digits.MatchString(args[0]) {
@@ -137,6 +170,7 @@ func (a *app) configure() {
 		}
 		return (youtube{client, time.Sleep}).status(args[0])
 	})
+	status.Flags().BoolVar(&container, "container", false, "Check an Instagram upload container before publication")
 	cc := a.cmd(r, "captions VIDEO_ID FILE", "Attach an SRT or WebVTT subtitle track on YouTube", 2, func(s *store, args []string) (any, error) {
 		y, _, e := a.online(s, true)
 		if e != nil {
@@ -165,18 +199,20 @@ func (a *app) online(s *store, subs bool) (youtube, account, error) {
 	return youtube{c, time.Sleep}, ac, e
 }
 func (a *app) uploadCommand() *cobra.Command {
-	c := &cobra.Command{Use: "upload FILE", Short: "Upload to YouTube or a Facebook Page, or prepare a profile post", Args: cobra.ExactArgs(1)}
+	c := &cobra.Command{Use: "upload FILE", Short: "Upload to YouTube, Facebook or Instagram Reels", Args: cobra.ExactArgs(1)}
 	c.Example = `  cli-uploader upload clip.mp4 --title "My video" --dry-run
   cli-uploader upload clip.mp4 -p facebook -a studio --title "Page draft" --dry-run
+  cli-uploader upload clip.mp4 -p instagram -a reels --description "My Reel" --visibility public --dry-run
   cli-uploader upload clip.mp4 -p facebook-profile --title "Manual profile post" --dry-run`
 	f := c.Flags()
-	platform := f.StringP("platform", "p", "youtube", "youtube (private), facebook (Page draft) or facebook-profile (manual)")
+	platform := f.StringP("platform", "p", "youtube", "youtube (private), facebook (Page draft), facebook-profile (manual) or instagram (public Reel)")
 	file := f.String("metadata", "", "Metadata JSON file")
 	dry := f.Bool("dry-run", false, "Inspect offline, without modifying history")
 	hash := f.String("expect-sha256", "", "Require the exact file from the preview")
-	title := f.StringP("title", "t", "", "Title (required here or in metadata)")
-	description := f.String("description", "", "Video description")
-	visibility := f.String("visibility", "", "YouTube: private, unlisted, public. Facebook Pages: draft, public")
+	title := f.StringP("title", "t", "", "Title (optional on Instagram)")
+	description := f.String("description", "", "Video description or Instagram caption")
+	visibility := f.String("visibility", "", "YouTube: private, unlisted, public. Facebook Pages: draft, public. Instagram: public only")
+	feed := f.Bool("share-to-feed", false, "Also share the Instagram Reel to the feed")
 	category := f.String("category", "", "Numeric category ID (default 22)")
 	schedule := f.String("schedule", "", "Future publication time, including timezone")
 	caption := f.String("captions", "", "Path to .srt or .vtt captions")
@@ -186,8 +222,8 @@ func (a *app) uploadCommand() *cobra.Command {
 	f.String("synthetic-media", "", "Synthetic content disclosure (true or false)")
 	f.String("notify-subscribers", "", "Notify subscribers (true or false, default false)")
 	c.RunE = func(c *cobra.Command, args []string) error {
-		if !aliasRE.MatchString(a.alias) || (*platform != "youtube" && *platform != "facebook" && *platform != "facebook-profile") {
-			return fail("USAGE", "Choose youtube, facebook or facebook-profile and a valid alias")
+		if !aliasRE.MatchString(a.alias) || (*platform != "youtube" && *platform != "facebook" && *platform != "facebook-profile" && *platform != "instagram") {
+			return fail("USAGE", "Choose youtube, facebook, facebook-profile or instagram and a valid alias")
 		}
 		if *platform != "youtube" {
 			for _, name := range []string{"category", "captions", "language", "tags", "made-for-kids", "synthetic-media", "notify-subscribers"} {
@@ -234,9 +270,18 @@ func (a *app) uploadCommand() *cobra.Command {
 				m.Notify = b
 			}
 		}
-		if *platform == "youtube" {
+		if f.Changed("share-to-feed") {
+			if *platform != "instagram" {
+				return fail("USAGE", "--share-to-feed is for Instagram only")
+			}
+			m.ShareToFeed = feed
+		}
+		switch *platform {
+		case "youtube":
 			e = m.validate()
-		} else {
+		case "instagram":
+			e = m.validateInstagram(*dry)
+		default:
 			e = m.validateFacebook(*platform)
 		}
 		if e != nil {
@@ -247,6 +292,15 @@ func (a *app) uploadCommand() *cobra.Command {
 			return e
 		}
 		p := plan{*platform, a.alias, v, m, *dry}
+		if *platform == "instagram" {
+			if e = validateReel(v); e != nil {
+				return e
+			}
+			if *dry {
+				a.data = object{"platform": p.Platform, "account": p.Account, "video": v, "dryRun": true, "metadata": object{"caption": m.reelCaption(), "visibility": "public", "shareToFeed": *m.ShareToFeed}}
+				return nil
+			}
+		}
 		if *platform == "facebook-profile" {
 			a.data, e = profilePost(p, browser)
 			return e
@@ -263,9 +317,17 @@ func (a *app) uploadCommand() *cobra.Command {
 			return e
 		}
 		defer s.Close()
-		if *platform == "facebook" {
+		if *platform == "facebook" || *platform == "instagram" {
 			ac, e := s.get(a.alias)
 			if e != nil {
+				return e
+			}
+			if *platform == "instagram" {
+				ig, e := connectInstagram(ac)
+				if e != nil {
+					return e
+				}
+				a.data, e = ig.publish(s, p)
 				return e
 			}
 			fb, e := connectFacebook(ac)
@@ -285,7 +347,7 @@ func (a *app) uploadCommand() *cobra.Command {
 	return c
 }
 func execute(args []string, out, errout io.Writer) int {
-	a := app{root: &cobra.Command{Use: "cli-uploader", Short: "Upload local videos to YouTube and Facebook", Version: version, SilenceUsage: true, SilenceErrors: true}}
+	a := app{root: &cobra.Command{Use: "cli-uploader", Short: "Upload local videos to YouTube, Facebook and Instagram", Version: version, SilenceUsage: true, SilenceErrors: true}}
 	a.configure()
 	a.root.SetArgs(args)
 	a.root.SetOut(out)

@@ -1,8 +1,8 @@
 # cli-uploader
 
-A standalone Go CLI for uploading and scheduling videos on YouTube and Facebook Pages. It can resume transfers, prepare personal Facebook profile posts for manual sharing, and return structured results for an AI agent. YouTube also supports thumbnail updates and separate caption tracks. The renderer can be Hyperframes or any tool that exports a supported video file.
+A standalone Go CLI for publishing videos to YouTube, Facebook Pages and Instagram Reels. Scheduling is available on YouTube and Facebook Pages. It can resume transfers, prepare personal Facebook profile posts for manual sharing, and return structured results for an AI agent. YouTube also supports thumbnail updates and separate caption tracks. The renderer can be Hyperframes or any tool that exports a supported video file.
 
-[Website](https://anwar.bd/cli-uploader/) · [Downloads](https://github.com/anwarulislam/cli-uploader/releases/latest) · [Facebook setup](https://anwar.bd/cli-uploader/#facebook) · [Agent skill](https://anwar.bd/cli-uploader/#agents)
+[Website](https://anwar.bd/cli-uploader/) · [Downloads](https://github.com/anwarulislam/cli-uploader/releases/latest) · [Instagram setup](https://anwar.bd/cli-uploader/#instagram) · [Facebook setup](https://anwar.bd/cli-uploader/#facebook) · [Agent skill](https://anwar.bd/cli-uploader/#agents)
 
 ## Install
 
@@ -58,7 +58,7 @@ Replace `video.mp4` with your local video. The preview reads container metadata 
 
 ## Agent skill
 
-Install the CLI and connect a [YouTube channel](#connect-a-youtube-channel) or [Facebook Page](#facebook-pages). Choose one installer below. Both use the embedded files and work offline.
+Install the CLI and connect a [YouTube channel](#connect-a-youtube-channel), [Facebook Page](#facebook-pages) or [Instagram account](#instagram-reels). Choose one installer below. Both use the embedded files and work offline.
 
 ```sh
 cli-uploader skill install                  # Codex
@@ -85,6 +85,29 @@ cli-uploader doctor --account cartoons --online --json
 The default alias is `default`. Each account has a fixed channel ID. Choose a different alias for another channel. The CLI uses [desktop OAuth with PKCE](https://developers.google.com/identity/protocols/oauth2/native-app) and a short-lived callback on 127.0.0.1. It requests `youtube.upload` and `youtube.readonly`. Optional [caption uploads](https://developers.google.com/youtube/v3/docs/captions/insert) also require `youtube.force-ssl`, a broader permission. Reauthorize with `--captions` to add that capability.
 
 The desktop client credentials and refresh token are saved with the OS credential store. Sign-in needs a local browser and macOS Keychain, Windows Credential Manager or an unlocked Linux Secret Service session. Headless systems without a credential store can still preview offline. The original JSON stays where you downloaded it. `accounts remove cartoons` forgets the local credentials and alias and keeps upload history. To revoke the Google grant, use your Google Account's connected apps settings.
+
+## Instagram Reels
+
+The [Instagram setup guide](https://anwar.bd/cli-uploader/#instagram) explains how to link an Instagram Business or Creator account to a Facebook Page. This CLI uses [Meta’s local file upload flow](https://github.com/fbsamples/reels_publishing_apis/tree/main/insta_reels_publishing_api_sample) with Facebook Login. Personal accounts, photos, carousels, Stories, drafts and scheduling are outside this Reel command.
+
+Use Graph API Explorer to generate a Facebook user token with `pages_show_list`, `pages_read_engagement`, `instagram_basic` and `instagram_content_publish`. Grant access to the Page and Instagram account. Query `me/accounts?fields=id,name,instagram_business_account{id,username}`. For the matching username, replace `123456789` below with the outer Page ID. Save the user token alone in a private text file or pipe it from a secret manager with `--token-file -`.
+
+```sh
+cli-uploader auth instagram --account my-reels --page-id 123456789 --token-file "$HOME/instagram-token.txt"
+cli-uploader doctor --account my-reels --online --json
+```
+
+Alternatively, use `cli-uploader auth instagram --account my-reels --facebook-account my-page` to copy a saved Page token that has Instagram permissions. Each alias keeps an independent credential in the OS credential store. Check the Instagram username and ID in the doctor result. Delete the temporary token file after verification. When a token expires, reconnect the Instagram alias.
+
+Use an MP4 or MOV file with H.264 or HEVC video, 3–900 seconds long, at most 1 GB and up to 1920 pixels wide. Preview offline first. The description is the caption, including hashtags. An optional title appears above it. Add `--share-to-feed` to include the Reel in the feed. JSON fields are `title`, `description`, `visibility` and `shareToFeed`.
+
+```sh
+cli-uploader upload clip.mp4 -p instagram -a my-reels --description "Behind the scenes #studio" --visibility public --dry-run --json
+```
+
+**Publishing is immediate and public.** After review replace `--dry-run` with `--expect-sha256 HASH` from `data.video.sha256`. Keep `--visibility public` and the same settings. Use `cli-uploader status MEDIA_ID -a my-reels --json` with the returned `videoId` to retrieve the permalink.
+
+For an interrupted processing wait, repeat the identical command to continue with the saved container. If the binary transfer itself fails, another attempt starts a new transfer. To inspect without publishing, run `cli-uploader status CONTAINER_ID --container -a my-reels --json`. A container marked `FINISHED` is ready for publication. A container marked `PUBLISHED` has already been posted. On an uncertain outcome, check Instagram before any retry.
 
 ## Facebook Pages
 
@@ -164,7 +187,7 @@ The command checks channel ownership and successful processing before sending th
 
 For commands with `--json`, stdout carries one object. Success has `ok: true` and `data`. Failure exits nonzero and returns `ok: false` with `error.code`, `error.message` and optional `error.details`. Browser prompts go to stderr. Help and version are plain text.
 
-The platform, channel or Page ID, and file hash identify a job. Local SQLite state lives in `~/.local/share/cli-uploader/state.sqlite` by default. Keep it private because it includes metadata and unfinished [resumable upload URLs](https://developers.google.com/youtube/v3/guides/using_resumable_upload_protocol). `CLI_UPLOADER_HOME` changes the database directory only. Account aliases in the OS credential store are shared. Duplicate protection depends on using the same database.
+The platform, destination account ID and file hash identify a job. Local SQLite state lives in `~/.local/share/cli-uploader/state.sqlite` by default. Keep it private because it includes metadata and unfinished [resumable upload URLs](https://developers.google.com/youtube/v3/guides/using_resumable_upload_protocol). `CLI_UPLOADER_HOME` changes the database directory only. Account aliases in the OS credential store are shared. Duplicate protection depends on using the same database.
 
 | Result | Action |
 | --- | --- |
@@ -172,11 +195,11 @@ The platform, channel or Page ID, and file hash identify a job. Local SQLite sta
 | DUPLICATE | Read the existing video ID and URL. Renaming a file does not create a new upload. |
 | BUSY | Let the active process finish. A subsequent invocation can recover after a crashed process. |
 | PARTIAL | Check the returned ID before retrying. For YouTube, check Studio for the caption track. If missing, use `cli-uploader captions VIDEO_ID_HERE english.srt --language en --account cartoons`. |
-| EXPIRED or CONFLICT | Check YouTube Studio or Meta Business Suite first. Only if the video is absent, use `history` and `clear-pending FINGERPRINT --checked-studio` before starting again. Completed jobs cannot be cleared by this command. |
+| EXPIRED or CONFLICT | Check YouTube Studio, Meta Business Suite or Instagram first. Only if the video is absent, use `history` and `clear-pending FINGERPRINT --checked-studio` before starting again. Completed jobs cannot be cleared by this command. |
 
 ## Development
 
-The CLI uses Cobra. `plan.go` and `internal/media` validate inputs. `auth.go` manages Google OAuth and the credential store. `state.go` owns SQLite history and OS file locks. `youtube.go` implements YouTube publication. `facebook.go` handles Page tokens, uploads and manual profile sharing. Keep future providers' authentication and media rules separate.
+The CLI uses Cobra. `plan.go` and `internal/media` validate inputs. `auth.go` manages Google OAuth and the credential store. `state.go` owns SQLite history and OS file locks. `youtube.go` implements YouTube publication. `facebook.go` handles Page tokens, uploads and manual profile sharing. `instagram.go` handles linked accounts and Reels. Keep future providers' authentication and media rules separate.
 
 Run `go test ./...` and `go vet ./...`. Tests use tiny video fixtures, temporary databases, mock credentials and local HTTP servers. They require no live account.
 

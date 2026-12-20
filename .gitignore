@@ -5,6 +5,7 @@ dist/
 client_secret*.json
 credentials*.json
 page-token.txt
+instagram-token.txt
 .facebook-page-token
 *.mp4
 *.mov

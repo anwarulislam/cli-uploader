@@ -103,7 +103,7 @@ func (s *store) get(name string) (account, error) {
 	var a account
 	e := s.QueryRow("SELECT name,channelId,title,captions,platform FROM accounts WHERE name=?", name).Scan(&a.Name, &a.Channel, &a.Title, &a.Captions, &a.Platform)
 	if errors.Is(e, sql.ErrNoRows) {
-		return a, fail("ACCOUNT", "No account for this alias. Run auth youtube or auth facebook first.")
+		return a, fail("ACCOUNT", "No account for this alias. Run auth youtube, auth facebook or auth instagram first.")
 	}
 	return a, e
 }
@@ -161,6 +161,9 @@ func (s *store) acquire(p plan, channel string) (*job, error) {
 		return nil, e
 	}
 	if id.Valid {
+		if p.Platform == "instagram" {
+			return nil, &problem{"DUPLICATE", "Already published to this Instagram account. Use status with the media ID for the permalink.", object{"videoId": id.String}}
+		}
 		link := "https://youtu.be/" + id.String
 		if p.Platform == "facebook" {
 			link = facebookURL(id.String)

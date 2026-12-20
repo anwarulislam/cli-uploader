@@ -175,8 +175,8 @@ func (s *store) login(name, path string, captions bool) (any, error) {
 }
 
 func (a account) service() string {
-	if a.Platform == "facebook" {
-		return "cli-uploader.facebook"
+	if a.Platform == "facebook" || a.Platform == "instagram" {
+		return "cli-uploader." + a.Platform
 	}
 	return service
 }
