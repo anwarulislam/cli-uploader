@@ -13,7 +13,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"cli-uploader/internal/media"
+	"github.com/anwarulislam/cli-uploader/internal/media"
 )
 
 type problem struct {

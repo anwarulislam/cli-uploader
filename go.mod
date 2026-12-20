@@ -1,4 +1,4 @@
-module cli-uploader
+module github.com/anwarulislam/cli-uploader
 
 go 1.26.0
 
