@@ -5,6 +5,7 @@ from subprocess import check_call, check_output
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZIP_DEFLATED
 import os
+import tarfile
 
 root = Path(__file__).resolve().parents[1]
 os.chdir(root)
@@ -13,11 +14,9 @@ dest.mkdir(exist_ok=True, parents=True)
 assets = [Path('README.md'), Path('examples/cartoon.json'), Path('skills/cli-uploader/SKILL.md'),
           Path('skills/cli-uploader/agents/openai.yaml')]
 checksums = []
-downloads = []
 
 
 def record(path):
-    downloads.append(path)
     checksums.append(sha256(path.read_bytes()).hexdigest() + '  ' + path.name)
 
 
@@ -44,12 +43,22 @@ with TemporaryDirectory() as tmp:
             binary = Path(tmp) / ('cli-uploader.exe' if system == 'windows' else 'cli-uploader')
             check_call(['go', 'build', '-trimpath', '-buildvcs=false', '-ldflags=-s -w',
                         '-o', str(binary), '.'], env=env)
-            path = dest / f'cli-uploader-{system}-{arch}.zip'
-            with ZipFile(path, 'w', compression=ZIP_DEFLATED) as archive:
-                archive.write(binary, binary.name)
-                for asset in assets:
-                    archive.write(asset)
-                archive.writestr('THIRD-PARTY.txt', licenses(env))
+            binary.chmod(0o755)
+            notices = Path(tmp) / 'THIRD-PARTY.txt'
+            notices.write_text(licenses(env), encoding='utf-8')
+            files = [(binary, binary.name), (notices, notices.name)]
+            files.extend((asset, asset.as_posix()) for asset in assets)
+            name = f'cli-uploader-{system}-{arch}'
+            if system == 'windows':
+                path = dest / (name + '.zip')
+                with ZipFile(path, 'w', compression=ZIP_DEFLATED) as archive:
+                    for file, member in files:
+                        archive.write(file, member)
+            else:
+                path = dest / (name + '.tar.gz')
+                with tarfile.open(path, 'w:gz') as archive:
+                    for file, member in files:
+                        archive.add(file, arcname=f'{name}/{member}')
             record(path)
             print(path.name, flush=True)
 
@@ -60,22 +69,4 @@ with ZipFile(skill, 'w', compression=ZIP_DEFLATED) as archive:
             archive.write(asset, asset.relative_to('skills'))
 record(skill)
 
-source = dest / 'cli-uploader-source.zip'
-with ZipFile(source, 'w', compression=ZIP_DEFLATED) as archive:
-    for item in check_output(['git', 'ls-files', '-z']).decode().split('\0'):
-        if item and not item.startswith('website/downloads/'):
-            archive.write(item, 'cli-uploader/' + item)
-record(source)
 (dest / 'SHA256SUMS.txt').write_text('\n'.join(checksums) + '\n')
-
-# Include only versioned site files and downloads generated in this run.
-site_zip = root / 'dist/cli-uploader-website.zip'
-site_zip.parent.mkdir(exist_ok=True)
-site_files = check_output(['git', 'ls-files', '-z', 'website']).decode().split('\0')
-files = [Path(item) for item in site_files if item and not item.startswith('website/downloads/')]
-files += downloads + [dest / 'SHA256SUMS.txt']
-with ZipFile(site_zip, 'w', compression=ZIP_DEFLATED) as archive:
-    for item in files:
-        path = item.resolve().relative_to(root / 'website')
-        archive.write(item, 'cli-uploader/' + path.as_posix())
-print(site_zip)

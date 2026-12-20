@@ -33,9 +33,19 @@ jobs:
         working-directory: website/downloads
         run: |
           sha256sum -c SHA256SUMS.txt
-          unzip -q cli-uploader-linux-amd64.zip -d "$RUNNER_TEMP/package"
+          for archive in cli-uploader-{darwin,linux}-{amd64,arm64}.tar.gz; do
+            tar -xzf "$archive" -C "$RUNNER_TEMP"
+            package="$RUNNER_TEMP/${archive%.tar.gz}"
+            test -x "$package/cli-uploader"
+            test -s "$package/THIRD-PARTY.txt"
+            diff -r ../../skills "$package/skills"
+          done
+          for archive in cli-uploader-windows-{amd64,arm64}.zip; do
+            unzip -tq "$archive"
+            unzip -Z1 "$archive" | grep -Fx cli-uploader.exe
+          done
           unzip -q cli-uploader-skill.zip -d "$RUNNER_TEMP/skill"
-          cd "$RUNNER_TEMP/package"
+          cd "$RUNNER_TEMP/cli-uploader-linux-amd64"
           ./cli-uploader --version
           HOME="$RUNNER_TEMP/home" ./cli-uploader skill install
           diff -r "$RUNNER_TEMP/skill/cli-uploader" "$RUNNER_TEMP/home/.agents/skills/cli-uploader"
@@ -44,5 +54,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" --verify-tag --title "cli-uploader $GITHUB_REF_NAME" \
-            --notes "See the [installation and agent setup guide](https://anwar.bd/cli-uploader/). Download the ZIP for your OS and CPU and verify it with SHA256SUMS.txt." \
-            --generate-notes website/downloads/*.zip website/downloads/SHA256SUMS.txt dist/cli-uploader-website.zip
+            --notes "See the [installation and agent setup guide](https://anwar.bd/cli-uploader/). Download .tar.gz for macOS (darwin) or Linux, or .zip for Windows. Verify your download with SHA256SUMS.txt. The standalone skill ZIP requires the CLI." \
+            --generate-notes website/downloads/cli-uploader-{darwin,linux}-{amd64,arm64}.tar.gz \
+            website/downloads/cli-uploader-windows-{amd64,arm64}.zip \
+            website/downloads/cli-uploader-skill.zip website/downloads/SHA256SUMS.txt
