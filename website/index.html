@@ -24,74 +24,129 @@
     <header>
       <div class="wrap row">
         <a class="brand" href="#top"
-          ><img src="./logo.svg" width="40" height="40" alt="" />cli-uploader</a
+          ><img src="./logo.svg" width="28" height="28" alt="" />cli-uploader</a
         >
         <span class="version">v0.2.0</span>
         <nav aria-label="Main">
           <a href="#install">Install</a><a href="#usage">Usage</a><a href="#reference">Reference</a>
         </nav>
-        <a class="source" href="./downloads/cli-uploader-source.zip" download
-          ><span aria-hidden="true">&lt;/&gt;</span> Source <span class="long">code</span></a
-        >
+        <a class="source" href="./downloads/cli-uploader-source.zip" download>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18" />
+          </svg>
+          Source<span class="long">.zip</span>
+        </a>
       </div>
     </header>
     <main>
-      <div class="hero wrap">
-        <div class="intro">
-          <h1>
-            Upload to YouTube<br />from your
-            <em
-              >terminal.<svg viewBox="0 0 300 19" preserveAspectRatio="none" aria-hidden="true">
-                <path
-                  d="M5 15Q114 -3 292 10"
-                  fill="none"
-                  stroke="#ffcb3b"
-                  stroke-width="8"
-                  stroke-linecap="round"
-                /></svg
-            ></em>
-          </h1>
-          <p>
-            Publish videos and Shorts, schedule releases, and resume interrupted uploads. One Go binary
-            for scripts, AI agents, and your own command line.
-          </p>
-          <div class="actions">
-            <a class="btn" href="#install"
-              ><svg><use href="#download" /></svg> Get cli-uploader</a
-            ><a class="link" href="#usage">See examples <span aria-hidden="true">↓</span></a>
-          </div>
-        </div>
-        <img
-          class="art"
-          alt="A bright yellow video folder with an upload arrow"
-          src="./upload.svg"
-          width="580"
-          height="440"
-        />
-      </div>
-      <div class="wrap">
-        <section id="install" class="install">
-          <div class="left">
-            <span class="label">01 / INSTALLATION</span>
-            <h2>Get the binary</h2>
-            <div class="os" role="group" aria-label="Operating system">
-              <button type="button" data-os="darwin" aria-pressed="true">macOS</button>
-              <button type="button" data-os="linux" aria-pressed="false">Linux</button>
-              <button type="button" data-os="windows" aria-pressed="false">Windows</button>
-            </div>
-            <div class="choices">
-              <select id="arch" aria-label="Processor">
-                <option value="arm64">Apple silicon</option>
-                <option value="amd64">Intel</option>
-              </select>
-              <a class="btn" id="zip" href="./downloads/cli-uploader-darwin-arm64.zip" download
-                ><svg><use href="#download" /></svg> Download ZIP</a
+      <div class="mast">
+        <div class="wrap hero">
+          <div class="intro">
+            <h1>cli-uploader<span class="cursor" aria-hidden="true"></span></h1>
+            <p>Upload and schedule YouTube videos and Shorts from your terminal.</p>
+            <p class="sub">
+              One Go binary with resumable uploads, offline previews, and JSON output for scripts and AI
+              agents.
+            </p>
+            <div class="actions">
+              <a class="btn" href="#install"
+                ><svg><use href="#download" /></svg>Install</a
               >
+              <a class="secondary" href="#usage">Quick start <span aria-hidden="true">→</span></a>
             </div>
-            <a class="fine" href="./downloads/SHA256SUMS.txt">SHA-256 checksums</a>
           </div>
-          <div class="right">
-            <h3 id="instructions">Install on macOS</h3>
+          <section class="terminal" aria-label="Terminal examples">
+            <div class="terminal-head">
+              <span class="prompt-icon" aria-hidden="true">&gt;_</span>
+              <div role="group" aria-label="Choose a CLI example">
+                <button type="button" data-demo="preview" aria-pressed="true">Dry run</button>
+                <button type="button" data-demo="schedule" aria-pressed="false">Schedule</button>
+                <button type="button" data-demo="doctor" aria-pressed="false">Doctor</button>
+              </div>
+              <button type="button" class="copy" aria-label="Copy example command" title="Copy command">
+                <svg><use href="#copy" /></svg>
+              </button>
+            </div>
+            <div class="command">
+              <span aria-hidden="true">$</span>
+              <code id="example">cli-uploader upload clip.mp4 --title "Release notes" --dry-run</code>
+            </div>
+            <pre
+              id="full-output"
+              class="output"
+              tabindex="0"
+              aria-label="Example command output, scroll to read more"
+            ><code>{
+  "platform": "youtube",
+  "account": "default",
+  "video": {
+    "mime": "video/mp4",
+    "width": 1080,
+    "height": 1920,
+    "codec": "h264",
+    "seconds": 52.43333333333333,
+    "path": "/work/clip.mp4",
+    "bytes": 76054898,
+    "sha256": "c1439ba0ff0e301f964ad00f2f575109172bd4ed7160775eca500c79314f8a0f",
+    "mtime": 1777593600000
+  },
+  "metadata": {
+    "title": "Release notes",
+    "description": "",
+    "tags": [],
+    "category": "22",
+    "visibility": "private",
+    "notifySubscribers": false
+  },
+  "dryRun": true
+}</code></pre>
+            <div class="console-foot">
+              <span>Sample output</span
+              ><button type="button" id="expand" aria-expanded="false" aria-controls="full-output">
+                Show full output <span aria-hidden="true">↓</span>
+              </button>
+            </div>
+          </section>
+        </div>
+      </div>
+      <div class="wrap docs">
+        <div class="jump">
+          <select aria-label="Jump to documentation section">
+            <option disabled selected>Jump to section</option>
+          </select>
+        </div>
+        <aside aria-label="Documentation sections">
+          <strong>Getting started</strong>
+          <a href="#install" class="active">Installation</a><a href="#usage">First preview</a
+          ><a href="#auth">YouTube sign-in</a> <strong>Workflows</strong
+          ><a href="#upload">Upload &amp; schedule</a><a href="#metadata">Metadata &amp; captions</a
+          ><a href="#agents">AI agents</a> <strong>Reference</strong
+          ><a href="#reference">Commands &amp; flags</a><a href="#recovery">Troubleshooting</a>
+        </aside>
+        <article>
+          <section id="install">
+            <h2>Installation</h2>
+            <p>Choose your operating system and processor. The binary includes its own media readers.</p>
+            <div class="setup">
+              <div class="os" role="group" aria-label="Operating system">
+                <button type="button" data-os="darwin" aria-pressed="true">macOS</button>
+                <button type="button" data-os="linux" aria-pressed="false">Linux</button>
+                <button type="button" data-os="windows" aria-pressed="false">Windows</button>
+              </div>
+              <div class="choices">
+                <select id="arch" aria-label="Processor">
+                  <option value="arm64">Apple silicon</option>
+                  <option value="amd64">Intel</option>
+                </select>
+                <a class="btn" id="zip" href="./downloads/cli-uploader-darwin-arm64.zip" download
+                  ><svg><use href="#download" /></svg>Download ZIP</a
+                >
+              </div>
+            </div>
+            <div class="artifact">
+              <span id="filename">cli-uploader-darwin-arm64.zip</span
+              ><a href="./downloads/SHA256SUMS.txt">SHA-256</a>
+            </div>
             <p id="note">Extract the ZIP and run these commands in the extracted folder.</p>
             <pre><code id="install-code">mkdir -p "$HOME/.local/bin"
 install -m 755 cli-uploader "$HOME/.local/bin/"
@@ -100,128 +155,118 @@ cli-uploader --version</code></pre>
             <p class="small" id="path-note">
               Keep the export line in your shell profile for new sessions.
             </p>
-          </div>
-        </section>
-        <noscript
-          >JavaScript is needed for the platform selector. Direct links for
-          <a href="./downloads/cli-uploader-darwin-amd64.zip">Mac Intel</a>,
-          <a href="./downloads/cli-uploader-linux-amd64.zip">Linux x64</a>,
-          <a href="./downloads/cli-uploader-linux-arm64.zip">Linux ARM64</a>,
-          <a href="./downloads/cli-uploader-windows-amd64.zip">Windows x64</a>,
-          <a href="./downloads/cli-uploader-windows-arm64.zip">Windows ARM64</a>.</noscript
-        >
-        <details class="build">
-          <summary>Choosing your processor, verifying the ZIP and building from source</summary>
-          <p>
-            On a Mac, check About This Mac for Apple silicon or Intel. On Linux,
-            <code>uname -m</code> reports <code>x86_64</code> for x64 or <code>aarch64</code> for ARM64.
-            On Windows, check Settings → System → About → System type. Confirm the selector matches your
-            computer.
-          </p>
-          <p>
-            Compare the file hash against the <a href="./downloads/SHA256SUMS.txt">checksum list</a>. Use
-            <code>shasum -a 256 FILE.zip</code> on macOS, <code>sha256sum FILE.zip</code> on Linux or
-            <code>Get-FileHash FILE.zip</code> in PowerShell. Builds are unsigned. If required by your
-            device, review and build the <a href="./downloads/cli-uploader-source.zip">source</a> locally
-            with Go 1.26 or newer. In the extracted project folder run <code>go test ./...</code> and
-            <code>go build -o cli-uploader .</code> (use <code>cli-uploader.exe</code> on Windows).
-          </p>
-        </details>
-        <div class="docs">
-          <aside>
-            <strong>On this page</strong> <a href="#install">Installation</a
-            ><a href="#usage">First preview</a><a href="#auth">YouTube sign-in</a
-            ><a href="#upload">Upload &amp; schedule</a><a href="#metadata">Metadata &amp; captions</a
-            ><a href="#agents">AI agents</a><a href="#reference">Command reference</a
-            ><a href="#recovery">Troubleshooting</a>
-          </aside>
-          <article>
-            <section id="usage">
-              <span class="label">02 / QUICK START</span>
-              <h2>Preview your first upload</h2>
+            <noscript
+              >JavaScript is needed for the platform selector. Direct links for
+              <a href="./downloads/cli-uploader-darwin-amd64.zip">Mac Intel</a>,
+              <a href="./downloads/cli-uploader-linux-amd64.zip">Linux x64</a>,
+              <a href="./downloads/cli-uploader-linux-arm64.zip">Linux ARM64</a>,
+              <a href="./downloads/cli-uploader-windows-amd64.zip">Windows x64</a>,
+              <a href="./downloads/cli-uploader-windows-arm64.zip">Windows ARM64</a>.</noscript
+            >
+            <details class="build">
+              <summary>Choosing your processor, verifying the ZIP and building from source</summary>
               <p>
-                Start with a local MP4, M4V, MOV, WebM, MKV or AVI file. Replace
-                <code>clip.mp4</code> with its path. This command stays offline and requires no account.
+                On a Mac, check About This Mac for Apple silicon or Intel. On Linux,
+                <code>uname -m</code> reports <code>x86_64</code> for x64 or <code>aarch64</code> for
+                ARM64. On Windows, check Settings → System → About → System type. Confirm the selector
+                matches your computer.
               </p>
-              <pre><code>cli-uploader upload clip.mp4 --title "My first Short" --dry-run</code></pre>
               <p>
-                Check the file path, dimensions, SHA-256 fingerprint, visibility and title in the result.
-                The preview inspects video headers. YouTube decides whether the final upload qualifies as
-                a Short.
+                Compare the file hash against the <a href="./downloads/SHA256SUMS.txt">checksum list</a>.
+                Use <code>shasum -a 256 FILE.zip</code> on macOS, <code>sha256sum FILE.zip</code> on
+                Linux or <code>Get-FileHash FILE.zip</code> in PowerShell. Builds are unsigned. If
+                required by your device, review and build the
+                <a href="./downloads/cli-uploader-source.zip">source</a> locally with Go 1.26 or newer.
+                In the extracted project folder run <code>go test ./...</code> and
+                <code>go build -o cli-uploader .</code> (use <code>cli-uploader.exe</code> on Windows).
               </p>
-            </section>
-            <section id="auth">
-              <h2>Connect your channel</h2>
-              <ol>
-                <li>
-                  Choose a project in Google Cloud and
-                  <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com"
-                    >enable YouTube Data API v3</a
-                  >.
-                </li>
-                <li>
-                  Set up the Google Auth Platform consent screen. For external apps in Testing, add your
-                  Google account as a test user. These
-                  <a href="https://developers.google.com/identity/protocols/oauth2#expiration"
-                    >refresh tokens expire after seven days</a
-                  >.
-                </li>
-                <li>
-                  In <a href="https://console.cloud.google.com/auth/clients">Clients</a>, create a
-                  <b>Desktop app</b>. Download its JSON and save it privately. In this example it’s named
-                  <code>client_secret.json</code>.
-                </li>
-                <li>
-                  Run the command below and select your channel in the browser. Include
-                  <code>--captions</code> for permission to add subtitle tracks. Omit it for standard
-                  uploads.
-                </li>
-              </ol>
-              <pre><code>cli-uploader auth youtube --client-secrets ./client_secret.json --captions
+            </details>
+          </section>
+          <section id="usage">
+            <h2>Preview your first upload</h2>
+            <p>
+              Start with a local MP4, M4V, MOV, WebM, MKV or AVI file. Replace
+              <code>clip.mp4</code> with its path. This command stays offline and requires no account.
+            </p>
+            <pre><code>cli-uploader upload clip.mp4 --title "My first Short" --dry-run</code></pre>
+            <p>
+              Check the file path, dimensions, SHA-256 fingerprint, visibility and title in the result.
+              The preview inspects video headers. YouTube decides whether the final upload qualifies as a
+              Short.
+            </p>
+          </section>
+          <section id="auth">
+            <h2>Connect your channel</h2>
+            <ol>
+              <li>
+                Choose a project in Google Cloud and
+                <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com"
+                  >enable YouTube Data API v3</a
+                >.
+              </li>
+              <li>
+                Set up the Google Auth Platform consent screen. For external apps in Testing, add your
+                Google account as a test user. These
+                <a href="https://developers.google.com/identity/protocols/oauth2#expiration"
+                  >refresh tokens expire after seven days</a
+                >.
+              </li>
+              <li>
+                In <a href="https://console.cloud.google.com/auth/clients">Clients</a>, create a
+                <b>Desktop app</b>. Download its JSON and save it privately. In this example it’s named
+                <code>client_secret.json</code>.
+              </li>
+              <li>
+                Run the command below and select your channel in the browser. Include
+                <code>--captions</code> for permission to add subtitle tracks. Omit it for standard
+                uploads.
+              </li>
+            </ol>
+            <pre><code>cli-uploader auth youtube --client-secrets ./client_secret.json --captions
 cli-uploader doctor --online</code></pre>
-              <p>
-                Credentials stay in macOS Keychain, Windows Credential Manager or a Linux Secret Service
-                keyring. Sign-in needs a browser on the same machine and an unlocked credential store.
-                Keep the downloaded JSON out of Git and chat.
-              </p>
-              <p>
-                For a second channel, add <code>--account studio</code> to sign-in and subsequent
-                commands. Otherwise the alias is <code>default</code>. Check channel IDs with
-                <code>cli-uploader accounts list</code>.
-              </p>
-            </section>
-            <section id="upload">
-              <h2>Upload or schedule</h2>
-              <p>
-                Choose one example per file. The first sends a private video immediately. Subscriber
-                notifications are off by default.
-              </p>
-              <pre><code>cli-uploader upload clip.mp4 --title "My first Short"</code></pre>
-              <h3>Publish immediately</h3>
-              <pre><code>cli-uploader upload release.mp4 --title "Release day" --visibility public</code></pre>
-              <p>
-                Use <code>--visibility unlisted</code> to allow viewing by link. Use
-                <code>--notify-subscribers true</code> to request notifications.
-              </p>
-              <h3>Publish at a specific time</h3>
-              <pre><code>cli-uploader upload next.mp4 --title "Next episode" --schedule "2030-01-15T20:00:00+06:00"</code></pre>
-              <p>
-                Replace the date with a future timestamp and include the timezone. The example uses 8 PM
-                in Dhaka. YouTube receives the video privately now and publishes it publicly at that
-                time. Leave visibility private for scheduled uploads.
-              </p>
-              <h3>Check the result</h3>
-              <pre><code>cli-uploader history
+            <p>
+              Credentials stay in macOS Keychain, Windows Credential Manager or a Linux Secret Service
+              keyring. Sign-in needs a browser on the same machine and an unlocked credential store. Keep
+              the downloaded JSON out of Git and chat.
+            </p>
+            <p>
+              For a second channel, add <code>--account studio</code> to sign-in and subsequent commands.
+              Otherwise the alias is <code>default</code>. Check channel IDs with
+              <code>cli-uploader accounts list</code>.
+            </p>
+          </section>
+          <section id="upload">
+            <h2>Upload or schedule</h2>
+            <p>
+              Choose one example per file. The first sends a private video immediately. Subscriber
+              notifications are off by default.
+            </p>
+            <pre><code>cli-uploader upload clip.mp4 --title "My first Short"</code></pre>
+            <h3>Publish immediately</h3>
+            <pre><code>cli-uploader upload release.mp4 --title "Release day" --visibility public</code></pre>
+            <p>
+              Use <code>--visibility unlisted</code> to allow viewing by link. Use
+              <code>--notify-subscribers true</code> to request notifications.
+            </p>
+            <h3>Publish at a specific time</h3>
+            <pre><code>cli-uploader upload next.mp4 --title "Next episode" --schedule "2030-01-15T20:00:00+06:00"</code></pre>
+            <p>
+              Replace the date with a future timestamp and include the timezone. The example uses 8 PM in
+              Dhaka. YouTube receives the video privately now and publishes it publicly at that time.
+              Leave visibility private for scheduled uploads.
+            </p>
+            <h3>Check the result</h3>
+            <pre><code>cli-uploader history
 cli-uploader status VIDEO_ID_HERE</code></pre>
-              <p>Use the returned 11-character ID. An uploaded video may still be processing.</p>
-            </section>
-            <section id="metadata">
-              <h2>Metadata and captions</h2>
-              <p>
-                Save a file like this as <code>video.json</code>. A title is required. Omit optional
-                fields you don’t need. Command flags override individual fields.
-              </p>
-              <pre><code>{
+            <p>Use the returned 11-character ID. An uploaded video may still be processing.</p>
+          </section>
+          <section id="metadata">
+            <h2>Metadata and captions</h2>
+            <p>
+              Save a file like this as <code>video.json</code>. A title is required. Omit optional fields
+              you don’t need. Command flags override individual fields.
+            </p>
+            <pre><code>{
   "title": "Inside the studio",
   "description": "A day behind the scenes.",
   "tags": ["studio", "shorts"],
@@ -229,142 +274,139 @@ cli-uploader status VIDEO_ID_HERE</code></pre>
   "visibility": "private",
   "notifySubscribers": false
 }</code></pre>
-              <pre><code>cli-uploader upload clip.mp4 --metadata video.json --captions english.srt --language en --dry-run</code></pre>
+            <pre><code>cli-uploader upload clip.mp4 --metadata video.json --captions english.srt --language en --dry-run</code></pre>
+            <p>
+              Review the preview before removing <code>--dry-run</code>. Supply one SRT or WebVTT track
+              up to 10 MB. Caption paths in JSON resolve from that file’s folder. Flag paths use the
+              current working directory.
+            </p>
+            <p>
+              To attach a missing track to an existing video, first check Studio, then use the following
+              command.
+            </p>
+            <pre><code>cli-uploader captions VIDEO_ID_HERE english.srt --language en</code></pre>
+          </section>
+          <section id="agents">
+            <h2>Use with AI agents</h2>
+            <p>
+              Copy the extracted <code>skills/cli-uploader</code> folder into
+              <code>~/.codex/skills/</code> and make sure the agent can find the executable. In a new
+              session, ask <b>“Use $cli-uploader to preview clip.mp4 for my studio account.”</b>
+            </p>
+            <pre><code>cli-uploader upload clip.mp4 --account studio --metadata video.json --dry-run --json</code></pre>
+            <p>
+              Read <code>data.video.sha256</code> and review the intended channel and publication
+              settings. For an authorized transfer, replace <code>--dry-run</code> with
+              <code>--expect-sha256 HASH</code> using that value. This pins the video file. Review
+              metadata separately.
+            </p>
+            <p>
+              <code>--json</code> returns a single object on stdout with <code>ok</code> and either
+              <code>data</code> or <code>error</code>. Failures exit nonzero. The exported skill works
+              with the CLI directly.
+            </p>
+          </section>
+          <section id="reference">
+            <h2>Command reference</h2>
+            <p>
+              Run <code>cli-uploader COMMAND --help</code> to see options. Use <code>--version</code> for
+              the installed version and <code>--account ALIAS</code> to select a channel.
+            </p>
+            <dl>
+              <dt>auth youtube --client-secrets FILE</dt>
+              <dd>
+                Connect or refresh an alias. Add <code>--captions</code> to request the extra scope.
+              </dd>
+              <dt>accounts list</dt>
+              <dd>List channel IDs and aliases offline.</dd>
+              <dt>accounts remove ALIAS</dt>
+              <dd>
+                Forget the local credential and alias. History remains. Revoke the Google grant in Google
+                Account settings.
+              </dd>
+              <dt>doctor [--online]</dt>
+              <dd>Show local readiness or verify the channel with Google.</dd>
+              <dt>upload FILE</dt>
+              <dd>Upload or resume. The supported platform is <code>youtube</code>.</dd>
+              <dt>status VIDEO_ID</dt>
+              <dd>Fetch processing and privacy details.</dd>
+              <dt>captions VIDEO_ID FILE --language CODE</dt>
+              <dd>Add a subtitle track to an existing upload.</dd>
+              <dt>history</dt>
+              <dd>List the 100 most recent local jobs.</dd>
+              <dt>clear-pending FINGERPRINT --checked-studio</dt>
+              <dd>
+                Discard an idle unfinished session only after confirming the video is absent in Studio.
+              </dd>
+            </dl>
+            <details>
+              <summary>All upload options and JSON fields</summary>
               <p>
-                Review the preview before removing <code>--dry-run</code>. Supply one SRT or WebVTT track
-                up to 10 MB. Caption paths in JSON resolve from that file’s folder. Flag paths use the
-                current working directory.
+                Use <code>--title</code>, <code>--description</code>, <code>--category</code>,
+                <code>--tags</code>, <code>--visibility</code>, <code>--schedule</code>,
+                <code>--captions</code> or <code>--language</code> with the matching JSON key. Tags are
+                comma-separated in the CLI and an array in JSON. Category is a numeric string. Titles
+                allow 100 characters and descriptions 5,000 UTF-8 bytes. Avoid angle brackets in both.
               </p>
               <p>
-                To attach a missing track to an existing video, first check Studio, then use the
-                following command.
-              </p>
-              <pre><code>cli-uploader captions VIDEO_ID_HERE english.srt --language en</code></pre>
-            </section>
-            <section id="agents">
-              <h2>Use with AI agents</h2>
-              <p>
-                Copy the extracted <code>skills/cli-uploader</code> folder into
-                <code>~/.codex/skills/</code> and make sure the agent can find the executable. In a new
-                session, ask <b>“Use $cli-uploader to preview clip.mp4 for my studio account.”</b>
-              </p>
-              <pre><code>cli-uploader upload clip.mp4 --account studio --metadata video.json --dry-run --json</code></pre>
-              <p>
-                Read <code>data.video.sha256</code> and review the intended channel and publication
-                settings. For an authorized transfer, replace <code>--dry-run</code> with
-                <code>--expect-sha256 HASH</code> using that value. This pins the video file. Review
-                metadata separately.
+                The boolean flags <code>--made-for-kids</code>, <code>--synthetic-media</code> and
+                <code>--notify-subscribers</code> take <code>true</code> or <code>false</code>. Use
+                <code>madeForKids</code>, <code>syntheticMedia</code> and
+                <code>notifySubscribers</code> in JSON. Set audience and disclosure values according to
+                your content.
               </p>
               <p>
-                <code>--json</code> returns a single object on stdout with <code>ok</code> and either
-                <code>data</code> or <code>error</code>. Failures exit nonzero. The exported skill works
-                with the CLI directly.
+                CLI-only options include <code>--metadata FILE</code>, <code>--platform youtube</code>,
+                <code>--dry-run</code>, <code>--expect-sha256 HASH</code>, <code>--json</code> and
+                <code>--account ALIAS</code>.
               </p>
-            </section>
-            <section id="reference">
-              <span class="label">03 / REFERENCE</span>
-              <h2>Command reference</h2>
+            </details>
+          </section>
+          <section id="recovery">
+            <h2>Troubleshooting</h2>
+            <details open>
+              <summary>Interrupted or busy transfer</summary>
               <p>
-                Run <code>cli-uploader COMMAND --help</code> to see options. Use
-                <code>--version</code> for the installed version and <code>--account ALIAS</code> to
-                select a channel.
+                Let any active upload finish. After interruption, repeat the identical command. The CLI
+                asks YouTube for the next byte and resumes in 8 MiB chunks. The same file on the same
+                channel is tracked by hash.
               </p>
-              <dl>
-                <dt>auth youtube --client-secrets FILE</dt>
-                <dd>
-                  Connect or refresh an alias. Add <code>--captions</code> to request the extra scope.
-                </dd>
-                <dt>accounts list</dt>
-                <dd>List channel IDs and aliases offline.</dd>
-                <dt>accounts remove ALIAS</dt>
-                <dd>
-                  Forget the local credential and alias. History remains. Revoke the Google grant in
-                  Google Account settings.
-                </dd>
-                <dt>doctor [--online]</dt>
-                <dd>Show local readiness or verify the channel with Google.</dd>
-                <dt>upload FILE</dt>
-                <dd>Upload or resume. The supported platform is <code>youtube</code>.</dd>
-                <dt>status VIDEO_ID</dt>
-                <dd>Fetch processing and privacy details.</dd>
-                <dt>captions VIDEO_ID FILE --language CODE</dt>
-                <dd>Add a subtitle track to an existing upload.</dd>
-                <dt>history</dt>
-                <dd>List the 100 most recent local jobs.</dd>
-                <dt>clear-pending FINGERPRINT --checked-studio</dt>
-                <dd>
-                  Discard an idle unfinished session only after confirming the video is absent in Studio.
-                </dd>
-              </dl>
-              <details>
-                <summary>All upload options and JSON fields</summary>
-                <p>
-                  Use <code>--title</code>, <code>--description</code>, <code>--category</code>,
-                  <code>--tags</code>, <code>--visibility</code>, <code>--schedule</code>,
-                  <code>--captions</code> or <code>--language</code> with the matching JSON key. Tags are
-                  comma-separated in the CLI and an array in JSON. Category is a numeric string. Titles
-                  allow 100 characters and descriptions 5,000 UTF-8 bytes. Avoid angle brackets in both.
-                </p>
-                <p>
-                  The boolean flags <code>--made-for-kids</code>, <code>--synthetic-media</code> and
-                  <code>--notify-subscribers</code> take <code>true</code> or <code>false</code>. Use
-                  <code>madeForKids</code>, <code>syntheticMedia</code> and
-                  <code>notifySubscribers</code> in JSON. Set audience and disclosure values according to
-                  your content.
-                </p>
-                <p>
-                  CLI-only options include <code>--metadata FILE</code>, <code>--platform youtube</code>,
-                  <code>--dry-run</code>, <code>--expect-sha256 HASH</code>, <code>--json</code> and
-                  <code>--account ALIAS</code>.
-                </p>
-              </details>
-            </section>
-            <section id="recovery">
-              <h2>Troubleshooting</h2>
-              <details open>
-                <summary>Interrupted or busy transfer</summary>
-                <p>
-                  Let any active upload finish. After interruption, repeat the identical command. The CLI
-                  asks YouTube for the next byte and resumes in 8 MiB chunks. The same file on the same
-                  channel is tracked by hash.
-                </p>
-              </details>
-              <details>
-                <summary>Duplicate, expired or conflicting upload</summary>
-                <p>
-                  Check <code>history</code> and YouTube Studio before trying again. A duplicate returns
-                  the prior ID. Resume with the original metadata. Only if a stale job never reached
-                  Studio, use <code>clear-pending</code> with the full fingerprint from history. Never
-                  clear a record just to retry a subtitle track.
-                </p>
-              </details>
-              <details>
-                <summary>Video uploaded but captions failed</summary>
-                <p>
-                  A <code>PARTIAL</code> error includes the video ID. Check existing tracks in Studio,
-                  then use the captions command only if a track is missing. Reauthorize with
-                  <code>--captions</code> if needed.
-                </p>
-              </details>
-              <details>
-                <summary>Account, keyring or history issues</summary>
-                <p>
-                  Unlock your system keyring and run <code>doctor --online</code>. Sign in again if the
-                  grant expired. Keep your local database at
-                  <code>~/.local/share/cli-uploader/state.sqlite</code> private. It contains resumable
-                  upload URLs. Changing <code>CLI_UPLOADER_HOME</code> changes the database folder and
-                  therefore duplicate detection, while the keyring stays shared.
-                </p>
-              </details>
-            </section>
-          </article>
-        </div>
+            </details>
+            <details>
+              <summary>Duplicate, expired or conflicting upload</summary>
+              <p>
+                Check <code>history</code> and YouTube Studio before trying again. A duplicate returns
+                the prior ID. Resume with the original metadata. Only if a stale job never reached
+                Studio, use <code>clear-pending</code> with the full fingerprint from history. Never
+                clear a record just to retry a subtitle track.
+              </p>
+            </details>
+            <details>
+              <summary>Video uploaded but captions failed</summary>
+              <p>
+                A <code>PARTIAL</code> error includes the video ID. Check existing tracks in Studio, then
+                use the captions command only if a track is missing. Reauthorize with
+                <code>--captions</code> if needed.
+              </p>
+            </details>
+            <details>
+              <summary>Account, keyring or history issues</summary>
+              <p>
+                Unlock your system keyring and run <code>doctor --online</code>. Sign in again if the
+                grant expired. Keep your local database at
+                <code>~/.local/share/cli-uploader/state.sqlite</code> private. It contains resumable
+                upload URLs. Changing <code>CLI_UPLOADER_HOME</code> changes the database folder and
+                therefore duplicate detection, while the keyring stays shared.
+              </p>
+            </details>
+          </section>
+        </article>
       </div>
     </main>
     <footer>
       <div class="wrap row">
         <a class="brand" href="#top"
-          ><img src="./logo.svg" width="32" height="32" alt="" />cli-uploader</a
+          ><img src="./logo.svg" width="24" height="24" alt="" />cli-uploader</a
         ><a href="#top">Back to top ↑</a>
       </div>
     </footer>

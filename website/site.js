@@ -30,13 +30,14 @@ function download() {
   const file = "cli-uploader-" + platform + "-" + arch.value + ".zip";
   $("#zip").href = "./downloads/" + file;
   $("#zip").title = file;
+  $("#filename").textContent = file;
 }
 function choose(os) {
   platform = os;
   const win = os === "windows";
   all("[data-os]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.os === os));
   arch.replaceChildren(...systems[os].cpus.map(([value, name]) => new Option(name, value)));
-  $("#instructions").textContent = "Install on " + systems[os].name;
+
   $("#note").textContent = win
     ? "Extract the ZIP and run this in PowerShell from the extracted folder."
     : "Extract the ZIP and run these commands in the extracted folder.";
@@ -54,7 +55,7 @@ const agent = navigator.userAgent;
 choose(
   /Windows/.test(agent) ? "windows" : /Linux/.test(agent) && !/Android/.test(agent) ? "linux" : "darwin",
 );
-all("pre").forEach((pre) => {
+all("article pre").forEach((pre) => {
   const code = pre.querySelector("code");
   const btn = document.createElement("button");
   btn.type = "button";
@@ -62,6 +63,11 @@ all("pre").forEach((pre) => {
   btn.setAttribute("aria-label", "Copy example");
   const icon = '<svg aria-hidden="true"><use href="#copy"/></svg>';
   btn.innerHTML = icon;
+  pre.append(btn);
+  bindCopy(btn, code);
+});
+function bindCopy(btn, code) {
+  const icon = btn.innerHTML;
   let timer;
   btn.addEventListener("click", async () => {
     clearTimeout(timer);
@@ -75,7 +81,7 @@ all("pre").forEach((pre) => {
       const selection = getSelection();
       selection.removeAllRanges();
       selection.addRange(range);
-      btn.textContent = "⌘/Ctrl+C";
+      btn.textContent = /Mac/.test(navigator.userAgent) ? "⌘C" : "^C";
       $("#notice").textContent = "Text selected. Use your copy shortcut.";
     }
     timer = setTimeout(() => {
@@ -83,12 +89,93 @@ all("pre").forEach((pre) => {
       $("#notice").textContent = "";
     }, 1800);
   });
-  pre.append(btn);
-});
+}
 const links = Array.from(all("aside a"));
+const jump = $(".jump select");
+links.forEach((link) => jump.add(new Option(link.textContent, link.hash)));
+jump.addEventListener("change", () => {
+  location.hash = jump.value;
+  jump.selectedIndex = 0;
+});
 function active() {
-  const current = links.filter((a) => $(a.hash).getBoundingClientRect().top < 150).at(-1);
-  links.forEach((a) => a.classList.toggle("active", a === current));
+  const current =
+    window.innerHeight + scrollY >= document.documentElement.scrollHeight - 2
+      ? links.at(-1)
+      : (links.filter((a) => $(a.hash).getBoundingClientRect().top < 150).at(-1) ?? links[0]);
+  links.forEach((a) => {
+    a.classList.toggle("active", a === current);
+    if (a === current) a.setAttribute("aria-current", "location");
+    else a.removeAttribute("aria-current");
+  });
 }
 addEventListener("scroll", active, { passive: true });
 active();
+
+// These examples only render text. The browser never reads or sends a video.
+const output = $("#full-output");
+const command = $("#example");
+const expand = $("#expand");
+const plan = JSON.parse($(".output code").textContent);
+const examples = {
+  preview: {
+    command: 'cli-uploader upload clip.mp4 --title "Release notes" --dry-run',
+    result: plan,
+  },
+  schedule: {
+    command:
+      'cli-uploader upload clip.mp4 --title "Release notes" --schedule "2030-01-15T20:00:00+06:00" --dry-run',
+    result: {
+      ...plan,
+      metadata: { ...plan.metadata, schedule: "2030-01-15T14:00:00.000Z" },
+    },
+  },
+  doctor: {
+    command: "cli-uploader doctor",
+    result: { account: null, media: "built-in", ready: false, verified: false, version: "0.2.0" },
+  },
+};
+
+function highlight(code, text, isJSON = false) {
+  const syntax = isJSON
+    ? /("(?:\\.|[^"\\])*"(?=:)|"(?:\\.|[^"\\])*"|\b(?:true|false|null|\d+(?:\.\d+)?)\b)/g
+    : /(cli-uploader\b|--[\w-]+|"[^"\n]*")/g;
+  const parts = text.split(syntax).map((part, index, arr) => {
+    if (index % 2 === 0) return document.createTextNode(part);
+    const token = document.createElement("span");
+    token.textContent = part;
+    token.className =
+      isJSON && arr[index + 1].startsWith(":")
+        ? "key"
+        : part.startsWith('"')
+          ? "string"
+          : part.startsWith("--")
+            ? "flag"
+            : part === "cli-uploader"
+              ? "bin"
+              : "value";
+    return token;
+  });
+  code.replaceChildren(...parts);
+}
+
+function setExpanded(open) {
+  output.classList.toggle("expanded", open);
+  expand.setAttribute("aria-expanded", String(open));
+  expand.textContent = open ? "Collapse ↑" : "Show full output ↓";
+  output.scrollTop = 0;
+}
+function demo(name) {
+  all("[data-demo]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.demo === name)));
+  const item = examples[name];
+  highlight(command, item.command);
+  highlight($(".output code"), JSON.stringify(item.result, null, 2), true);
+  setExpanded(false);
+  expand.hidden = name === "doctor";
+}
+all("[data-demo]").forEach((b) => b.addEventListener("click", () => demo(b.dataset.demo)));
+expand.addEventListener("click", () => setExpanded(!output.classList.contains("expanded")));
+bindCopy($(".terminal .copy"), command);
+demo("preview");
+all("article pre code").forEach((code) => {
+  if (code.id !== "install-code") highlight(code, code.textContent, code.textContent.startsWith("{"));
+});
