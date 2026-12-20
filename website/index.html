@@ -26,7 +26,7 @@
         <a class="brand" href="#top"
           ><img src="./logo.svg" width="28" height="28" alt="" />cli-uploader</a
         >
-        <span class="version">v0.3.0</span>
+        <span class="version">v0.3.1</span>
         <nav aria-label="Main">
           <a href="#install">Install</a><a href="#usage">Usage</a><a href="#agents">Agent skill</a>
         </nav>
@@ -157,18 +157,19 @@ scoop install anwarulislam/cli-uploader</code></pre>
                   <option value="arm64">Apple silicon</option>
                   <option value="amd64">Intel</option>
                 </select>
-                <a class="btn" id="zip" href="./downloads/cli-uploader-darwin-arm64.zip" download
-                  ><svg><use href="#download" /></svg>Download ZIP</a
+                <a class="btn" id="archive" href="./downloads/cli-uploader-darwin-arm64.tar.gz" download
+                  ><svg><use href="#download" /></svg>Download <span id="format">.tar.gz</span></a
                 >
               </div>
             </div>
             <div class="artifact">
-              <span id="filename">cli-uploader-darwin-arm64.zip</span
+              <span id="filename">cli-uploader-darwin-arm64.tar.gz</span
               ><a href="./downloads/SHA256SUMS.txt">SHA-256</a>
             </div>
-            <p id="note">Extract the ZIP and run these commands in the extracted folder.</p>
-            <pre><code id="install-code">mkdir -p "$HOME/.local/bin"
-install -m 755 cli-uploader "$HOME/.local/bin/"
+            <p id="note">Run these commands in the folder containing the downloaded archive.</p>
+            <pre><code id="install-code">tar -xzf cli-uploader-darwin-arm64.tar.gz
+mkdir -p "$HOME/.local/bin"
+install -m 755 cli-uploader-darwin-arm64/cli-uploader "$HOME/.local/bin/"
 export PATH="$HOME/.local/bin:$PATH"
 cli-uploader --version</code></pre>
             <p class="small" id="path-note">
@@ -176,14 +177,14 @@ cli-uploader --version</code></pre>
             </p>
             <noscript
               >JavaScript is needed for the platform selector. Direct links for
-              <a href="./downloads/cli-uploader-darwin-amd64.zip">Mac Intel</a>,
-              <a href="./downloads/cli-uploader-linux-amd64.zip">Linux x64</a>,
-              <a href="./downloads/cli-uploader-linux-arm64.zip">Linux ARM64</a>,
+              <a href="./downloads/cli-uploader-darwin-amd64.tar.gz">Mac Intel</a>,
+              <a href="./downloads/cli-uploader-linux-amd64.tar.gz">Linux x64</a>,
+              <a href="./downloads/cli-uploader-linux-arm64.tar.gz">Linux ARM64</a>,
               <a href="./downloads/cli-uploader-windows-amd64.zip">Windows x64</a>,
               <a href="./downloads/cli-uploader-windows-arm64.zip">Windows ARM64</a>.</noscript
             >
             <details class="build">
-              <summary>Choosing your processor, verifying the ZIP and building from source</summary>
+              <summary>Choosing your processor, verifying the archive and building from source</summary>
               <p>
                 On a Mac, check About This Mac for Apple silicon or Intel. On Linux,
                 <code>uname -m</code> reports <code>x86_64</code> for x64 or <code>aarch64</code> for
@@ -192,12 +193,15 @@ cli-uploader --version</code></pre>
               </p>
               <p>
                 Compare the file hash against the <a href="./downloads/SHA256SUMS.txt">checksum list</a>.
-                Use <code>shasum -a 256 FILE.zip</code> on macOS, <code>sha256sum FILE.zip</code> on
-                Linux or <code>Get-FileHash FILE.zip</code> in PowerShell. Builds are unsigned. If
-                required by your device, review and build the
-                <a href="./downloads/cli-uploader-source.zip">source</a> locally with Go 1.26 or newer.
-                In the extracted project folder run <code>go test ./...</code> and
-                <code>go build -o cli-uploader .</code> (use <code>cli-uploader.exe</code> on Windows).
+                Use <code>shasum -a 256 FILE.tar.gz</code> on macOS,
+                <code>sha256sum FILE.tar.gz</code> on Linux or <code>Get-FileHash FILE.zip</code> in
+                PowerShell. Builds are unsigned. If required by your device, review and build the
+                <a href="https://github.com/anwarulislam/cli-uploader/archive/refs/tags/v0.3.1.tar.gz"
+                  >source</a
+                >
+                locally with Go 1.26 or newer. In the extracted project folder run
+                <code>go test ./...</code> and <code>go build -o cli-uploader .</code> (use
+                <code>cli-uploader.exe</code> on Windows).
               </p>
             </details>
           </section>

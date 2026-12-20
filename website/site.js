@@ -23,13 +23,19 @@ const systems = {
     ],
   },
 };
-const original = $("#install-code").textContent;
+const unixInstall = $("#install-code").textContent;
 const arch = $("#arch");
 let platform;
 function download() {
-  const file = "cli-uploader-" + platform + "-" + arch.value + ".zip";
-  $("#zip").href = "./downloads/" + file;
-  $("#zip").title = file;
+  const name = "cli-uploader-" + platform + "-" + arch.value;
+  const format = platform === "windows" ? ".zip" : ".tar.gz";
+  const file = name + format;
+  $("#format").textContent = format;
+  if (platform !== "windows") {
+    $("#install-code").textContent = unixInstall.replaceAll("cli-uploader-darwin-arm64", name);
+  }
+  $("#archive").href = "./downloads/" + file;
+  $("#archive").title = file;
   $("#filename").textContent = file;
 }
 function choose(os) {
@@ -40,10 +46,11 @@ function choose(os) {
 
   $("#note").textContent = win
     ? "Extract the ZIP and run this in PowerShell from the extracted folder."
-    : "Extract the ZIP and run these commands in the extracted folder.";
-  $("#install-code").textContent = win
-    ? '$dir = "$HOME\\bin"\nNew-Item -ItemType Directory -Force $dir\nCopy-Item .\\cli-uploader.exe $dir\n$env:Path = "$dir;$env:Path"\ncli-uploader --version'
-    : original;
+    : "Run these commands in the folder containing the downloaded archive.";
+  if (win) {
+    $("#install-code").textContent =
+      '$dir = "$HOME\\bin"\nNew-Item -ItemType Directory -Force $dir\nCopy-Item .\\cli-uploader.exe $dir\n$env:Path = "$dir;$env:Path"\ncli-uploader --version';
+  }
   $("#path-note").textContent = win
     ? "Add your user bin folder to Path in Environment Variables for future sessions."
     : "Keep the export line in your shell profile for new sessions.";
@@ -131,7 +138,7 @@ const examples = {
   },
   doctor: {
     command: "cli-uploader doctor",
-    result: { account: null, media: "built-in", ready: false, verified: false, version: "0.3.0" },
+    result: { account: null, media: "built-in", ready: false, verified: false, version: "0.3.1" },
   },
 };
 

@@ -33,19 +33,20 @@ Add your Go binary directory to PATH. Run `go env GOBIN` to find it. If empty, u
 
 ### [Direct download](https://anwar.bd/cli-uploader/#install)
 
-Compare the ZIP's SHA-256 with `SHA256SUMS.txt` from the same release.
+Choose `.tar.gz` for macOS (`darwin`) or Linux and `.zip` for Windows. Select `arm64` for Apple silicon or other ARM64 processors and `amd64` for Intel or AMD x64. Check the archive against `SHA256SUMS.txt` from the same release.
 
-
-For a packaged download, extract the archive for your operating system and CPU. Put the single executable on PATH. On macOS and Linux, run these commands from the extracted directory.
+On macOS or Linux, set `package` to the downloaded filename without `.tar.gz`. This example uses Apple silicon.
 
 ```sh
+package=cli-uploader-darwin-arm64
+tar -xzf "$package.tar.gz"
 mkdir -p "$HOME/.local/bin"
-install -m 755 cli-uploader "$HOME/.local/bin/cli-uploader"
+install -m 755 "$package/cli-uploader" "$HOME/.local/bin/cli-uploader"
 export PATH="$HOME/.local/bin:$PATH"
 cli-uploader --version
 ```
 
-On Windows, add the extracted directory to your user Path or run `./cli-uploader.exe` from that directory. The downloadable builds are unsigned. If your OS requires a signed app, build locally from reviewed source.
+On Windows, extract the ZIP and add the extracted directory to your user Path or run `./cli-uploader.exe` from that directory. The downloadable builds are unsigned. If your OS requires a signed app, build locally from reviewed source.
 
 ## Preview a video
 
@@ -130,25 +131,27 @@ Run `go test ./...` and `go vet ./...`. Tests use tiny video fixtures, temporary
 
 ## Distribution
 
-To publish, update the version in `main.go`, `website/index.html` and `website/site.js`, commit, and push the matching `vX.Y.Z` tag. GitHub Actions tests all three systems before publishing the binaries, standalone skill, source, checksums and deployable site to GitHub Releases. The [package repository](https://github.com/anwarulislam/homebrew-tap) checks stable releases every six hours or on manual dispatch.
+To publish, update the version in `main.go`, `website/index.html` and `website/site.js`, commit, and push the matching `vX.Y.Z` tag. GitHub Actions tests all three systems before publishing the six platform archives, standalone skill ZIP and checksums to GitHub Releases. GitHub supplies source archives for the tag. The [package repository](https://github.com/anwarulislam/homebrew-tap) checks stable releases every six hours or on manual dispatch.
 
-For a local build, from a clean checkout run `python3 tools/release.py` with Python 3 and Go installed. The script runs tests, then cross-compiles the six OS and CPU targets with CGO disabled. It puts ZIP files, the CLI source archive and SHA-256 checksums in `website/downloads/`. Each platform archive includes the executable, setup guide, sample metadata, agent skill and dependency notices.
+For a local build, from a clean checkout run `python3 tools/release.py` with Python 3 and Go installed. The script runs tests, then cross-compiles the six OS and CPU targets with CGO disabled. It puts four tarballs, two Windows ZIPs, a standalone skill ZIP and SHA-256 checksums in `website/downloads/`. Each platform archive includes the executable, setup guide, sample metadata, agent skill and dependency notices.
 
 Serve the contents of `website/` under `/cli-uploader/` after generating the downloads. The page uses relative URLs. Keep that trailing slash or redirect to it. Download artifacts are generated locally and excluded from Git. There is no automatic deployment.
 
-For deployment, the same build produces `dist/cli-uploader-website.zip`. It contains a top-level `cli-uploader/` directory with the landing page, documentation, fonts and all downloads. Extract it at the static site root, preserving that directory. The CLI source ZIP includes the site sources and release script. Run the release script from a Git checkout with the source files tracked.
-
 ### Publish to anwar.bd
 
-With Wrangler authenticated for the anwar.bd zone, stage the release ZIP in an empty directory. Use the archive from GitHub so all downloads match the published checksums. Run these commands from the repository root.
+With Wrangler authenticated for the anwar.bd zone, stage the site from the release tag and fetch its exact downloads. Move any previous `dist/site` aside first. Run from the repository root.
 
 ```sh
-mkdir -p dist/site
-gh release download --pattern cli-uploader-website.zip --dir dist --clobber
-unzip -q dist/cli-uploader-website.zip -d dist/site
+set -e
+tag=$(gh release view --json tagName --jq .tagName)
+git fetch origin "refs/tags/$tag:refs/tags/$tag"
+mkdir -p dist
+mkdir dist/site
+git archive --prefix=cli-uploader/ "$tag:website" | tar -xf - -C dist/site
+gh release download "$tag" --dir dist/site/cli-uploader/downloads
 (cd dist/site/cli-uploader/downloads && shasum -a 256 -c SHA256SUMS.txt)
 wrangler deploy --dry-run
 wrangler deploy
 ```
 
-Move the previous `dist/site` aside before staging another release to prevent stale files. Only the two HTTPS routes for `/cli-uploader` and its subtree belong to this static Worker.
+Only the two HTTPS routes for `/cli-uploader` and its subtree belong to this static Worker.
