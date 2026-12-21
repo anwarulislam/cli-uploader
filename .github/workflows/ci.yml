@@ -23,6 +23,8 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+      - run: python3 tools/check_site.py
+        if: runner.os == 'Linux'
       - run: go vet ./...
       - run: go test ./...
       - run: go run . upload internal/media/testdata/test.mp4 --title "CI preview" --dry-run --json

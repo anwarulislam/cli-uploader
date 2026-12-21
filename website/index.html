@@ -3,13 +3,43 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>cli-uploader — Upload to YouTube, Facebook and Instagram</title>
-    <meta
-      name="description"
-      content="Install cli-uploader for macOS, Linux or Windows. Publish videos to YouTube, Facebook Pages and Instagram Reels from your terminal or AI agent."
-    />
+    <title>cli-uploader | Video uploads for YouTube, Facebook and Instagram</title>
+    <meta name="description" content="Upload videos from the command line to YouTube, Facebook Pages and Instagram Reels. Install on macOS, Linux or Windows and preview files offline before posting." />
     <link rel="canonical" href="https://anwar.bd/cli-uploader/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="cli-uploader | Video uploads for YouTube, Facebook and Instagram" />
+    <meta property="og:description" content="Upload videos from the command line to YouTube, Facebook Pages and Instagram Reels. Install on macOS, Linux or Windows and preview files offline before posting." />
+    <meta property="og:url" content="https://anwar.bd/cli-uploader/" />
+    <meta property="og:image" content="https://anwar.bd/cli-uploader/preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="cli-uploader, a command-line video uploader for YouTube, Facebook Pages and Instagram Reels" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "@id": "https://anwar.bd/cli-uploader/#source",
+  "name": "cli-uploader",
+  "url": "https://anwar.bd/cli-uploader/",
+  "description": "Upload videos from the command line to YouTube, Facebook Pages and Instagram Reels. Install on macOS, Linux or Windows and preview files offline before posting.",
+  "codeRepository": "https://github.com/anwarulislam/cli-uploader",
+  "programmingLanguage": "Go",
+  "runtimePlatform": [
+    "macOS",
+    "Linux",
+    "Windows"
+  ],
+  "author": {
+    "@type": "Person",
+    "name": "Anwarul Islam",
+    "url": "https://anwar.bd/"
+  }
+}
+    </script>
     <link rel="icon" href="./logo.svg" />
+    <link rel="preload" href="./fonts/plex.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./fonts/manrope.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="./style.css" />
     <script defer src="./site.js"></script>
   </head>
@@ -109,6 +139,11 @@
           </section>
         </div>
       </div>
+      <div class="wrap guide-links" aria-label="Platform guides" role="navigation">
+        <a href="./youtube/"><strong>YouTube and Shorts ↗</strong>Schedule uploads, add captions and set thumbnails.</a>
+        <a href="./facebook-pages/"><strong>Facebook Pages ↗</strong>Get a Page token and upload a draft or public video.</a>
+        <a href="./instagram-reels/"><strong>Instagram Reels ↗</strong>Publish a local video with a caption and hashtags.</a>
+      </div>
       <div class="wrap docs">
         <div class="jump">
           <select aria-label="Jump to documentation section">
@@ -116,19 +151,20 @@
           </select>
         </div>
         <aside aria-label="Documentation sections">
-          <strong>Getting started</strong>
-          <a href="#install" class="active">Installation</a><a href="#usage">First preview</a
-          ><a href="#auth">YouTube sign-in</a><a href="#facebook">Facebook Page token</a>
-          <a href="#instagram">Instagram setup</a>
-          <strong>Workflows</strong>
-          <a href="#reels">Instagram Reels</a><a href="#facebook-upload">Facebook uploads</a><a href="#upload">YouTube uploads</a
-          ><a href="#metadata">Metadata &amp; captions</a
-          ><a href="#thumbnails">Thumbnails</a><a href="#agents">AI agents</a> <strong>Reference</strong
-          ><a href="#reference">Commands &amp; flags</a><a href="#recovery">Troubleshooting</a>
+          <strong>On this page</strong>
+          <a href="#install">Installation</a>
+          <a href="#usage">First preview</a>
+          <a href="#agents">AI agent skill</a>
+          <a href="#reference">Commands and flags</a>
+          <a href="#recovery">Troubleshooting</a>
+          <strong>Upload guides</strong>
+          <a href="./youtube/">YouTube</a>
+          <a href="./facebook-pages/">Facebook Pages</a>
+          <a href="./instagram-reels/">Instagram Reels</a>
         </aside>
         <article>
           <section id="install">
-            <h2>Installation</h2>
+            <h2>Install cli-uploader</h2>
             <p>
               Install with a package manager or download a single executable. No separate runtime or
               FFmpeg needed.
@@ -147,6 +183,15 @@
 scoop install anwarulislam/cli-uploader</code></pre>
             <h3>Go 1.26+ · All platforms</h3>
             <pre><code>go install github.com/anwarulislam/cli-uploader@latest</code></pre>
+            <h3>Upgrade an existing installation</h3>
+            <p>
+              If you see <code>unknown flag: --page-id</code>, check <code>cli-uploader --version</code>.
+              Facebook Pages need v0.5.0 or later and Instagram needs v0.6.0 or later.
+              Run <code>brew update &amp;&amp; brew upgrade cli-uploader</code> or
+              <code>scoop update cli-uploader</code>. For a manual install, replace the binary below.
+              If an older version still runs, check <code>type -a cli-uploader</code> or
+              <code>Get-Command cli-uploader -All</code> in PowerShell.
+            </p>
             <h3>Direct download</h3>
             <p>Choose your operating system and processor.</p>
             <div class="setup">
@@ -221,435 +266,17 @@ cli-uploader --version</code></pre>
               Short.
             </p>
             <p>
-              Next, connect <a href="#auth">YouTube</a>, a
-              <a href="#facebook">Facebook Page</a> or <a href="#instagram">Instagram</a>.
+              Next, connect <a href="./youtube/#auth">YouTube</a>, a
+              <a href="./facebook-pages/#facebook">Facebook Page</a> or <a href="./instagram-reels/#instagram">Instagram</a>.
               For a personal Facebook profile,
-              <a href="#facebook-profile">skip sign-in</a>.
-            </p>
-          </section>
-          <section id="auth">
-            <h2>Connect your YouTube channel</h2>
-            <ol>
-              <li>
-                Choose a project in Google Cloud and
-                <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com"
-                  >enable YouTube Data API v3</a
-                >.
-              </li>
-              <li>
-                Set up the Google Auth Platform consent screen. For external apps in Testing, add your
-                Google account as a test user. These
-                <a href="https://developers.google.com/identity/protocols/oauth2#expiration"
-                  >refresh tokens expire after seven days</a
-                >.
-              </li>
-              <li>
-                In <a href="https://console.cloud.google.com/auth/clients">Clients</a>, create a
-                <b>Desktop app</b>. Download its JSON and save it privately. In this example it’s named
-                <code>client_secret.json</code>.
-              </li>
-              <li>
-                Run the command below and select your channel in the browser. Include
-                <code>--captions</code> for permission to add subtitle tracks. Omit it for standard
-                uploads.
-              </li>
-            </ol>
-            <pre><code>cli-uploader auth youtube --client-secrets ./client_secret.json --captions
-cli-uploader doctor --online</code></pre>
-            <p>
-              Credentials stay in macOS Keychain, Windows Credential Manager or a Linux Secret Service
-              keyring. Sign-in needs a browser on the same machine and an unlocked credential store. Keep
-              the downloaded JSON out of Git and chat.
-            </p>
-            <p>
-              For a second channel, add <code>--account studio</code> to sign-in and subsequent commands.
-              Otherwise the alias is <code>default</code>. Check channel IDs with
-              <code>cli-uploader accounts list</code>.
-            </p>
-          </section>
-          <section id="facebook">
-            <h2>Get a Facebook Page access token</h2>
-            <p>
-              To upload directly, you need a Facebook Page where you can create content, a Meta
-              developer account and <a href="#install">cli-uploader v0.5.0 or later</a>.
-              Run <code>cli-uploader --version</code> to check. Posting to a
-              <a href="#facebook-profile">personal profile</a> takes no token.
-            </p>
-            <h3>1. Set up your Meta app</h3>
-            <ol>
-              <li>
-                Sign in to <a href="https://developers.facebook.com/apps/">Meta for Developers</a>
-                with the Facebook account that manages the Page. Complete developer registration if
-                prompted. Open an existing app or choose <b>Create App</b> and enter a name and contact email.
-              </li>
-              <li>
-                In <b>Use cases</b>, look under <b>Content management</b> for
-                <b>Manage everything on your Page</b>. Follow the prompts to finish creating the app.
-              </li>
-              <li>
-                On the app dashboard, open <b>Use cases</b>, then <b>Customize</b> for the Page use case.
-                Under <b>Permissions and features</b>, add any missing
-                <a href="https://developers.facebook.com/docs/graph-api/reference/page/videos/">video permissions</a>.
-                You need <code>pages_show_list</code> to find Pages, <code>pages_read_engagement</code>
-                to read Page information and <code>pages_manage_posts</code> to publish.
-              </li>
-            </ol>
-            <p class="small">
-              You can test with an account that has a role on the app. For people outside the app’s
-              roles, check Meta’s <a href="https://developers.facebook.com/docs/resp-plat-initiatives/app-review/introduction/">App Review requirements</a>.
-            </p>
-            <h3>2. Generate a user token</h3>
-            <p>
-              Open <a href="https://developers.facebook.com/tools/explorer/">Graph API Explorer</a>.
-              Under <b>Meta App</b>, select the app you just configured. Under <b>User or Page</b>,
-              choose <b>Get User Access Token</b>. Select the three permissions above, click
-              <b>Generate Access Token</b> and grant access to the intended Page in the Facebook prompt.
-            </p>
-            <p>
-              This user token lets Explorer list your Pages. Keep it in Explorer.
-              The CLI needs the <strong>Page token</strong> you’ll get next.
-            </p>
-            <details>
-              <summary>Using the CLI regularly?</summary>
-              <p>
-                Explorer tokens can expire quickly. Before the next step, inspect the user token in
-                Meta’s <a href="https://developers.facebook.com/tools/debug/accesstoken/">Access Token Debugger</a>.
-                If offered, choose <b>Extend Access Token</b> and replace the user token in Explorer
-                with the extended one. Then fetch a fresh Page token below. You can check its type,
-                permissions and expiry in the same debugger. The CLI does not refresh Facebook tokens.
-              </p>
-            </details>
-            <h3>3. Find the Page ID and token</h3>
-            <p>
-              In Explorer, select <b>GET</b>, keep the API version selected and replace the query
-              path with the following. Click <b>Submit</b>.
-            </p>
-            <pre><code>me/accounts?fields=id,name,access_token,tasks</code></pre>
-            <p>
-              In <code>data</code>, find the entry whose <code>name</code> matches your Page.
-              Take both values from that entry. The numeric <code>id</code> is your Page ID.
-              The <code>access_token</code> beside it is the Page token.
-              Check <code>tasks</code> for content creation access, such as
-              <code>PROFILE_PLUS_CREATE_CONTENT</code> or <code>CREATE_CONTENT</code>.
-            </p>
-            <p>
-              <strong>Keep the response private.</strong> It can contain tokens for several Pages.
-              Never share it in screenshots, GitHub issues or chat.
-            </p>
-            <h3>4. Connect the Page and verify it</h3>
-            <p>
-              In a plain-text editor, save only the Page token, without quotes or JSON, as
-              <code>page-token.txt</code> in your home folder. On Windows, use Notepad and save
-              in UTF-8 under <code>%USERPROFILE%</code>. On macOS or Linux, restrict access to
-              your user with <code>chmod 600 "$HOME/page-token.txt"</code>.
-            </p>
-            <p>
-              Replace <code>123456789</code> with your Page ID. Choose an unused alias in place of
-              <code>my-page</code> and use it throughout. These commands work in macOS and Linux
-              shells and Windows PowerShell.
-            </p>
-            <pre><code>cli-uploader auth facebook --account my-page --page-id 123456789 --token-file "$HOME/page-token.txt"</code></pre>
-            <pre><code>cli-uploader accounts list --json
-cli-uploader doctor --account my-page --online --json</code></pre>
-            <p>
-              Look for <code>"verified": true</code> in the doctor result. Under <code>account</code>,
-              confirm that <code>platform</code> is <code>facebook</code>, <code>title</code> matches
-              the Page name and <code>channelId</code> is the Page ID. This verifies identity.
-              Facebook checks publishing access when you upload.
-            </p>
-            <p>
-              After verification, delete the temporary token file. The CLI keeps a copy in macOS
-              Keychain, Windows Credential Manager or an unlocked Linux Secret Service keyring.
-              A secret manager can also pipe the token to <code>--token-file -</code>.
-            </p>
-            <details>
-              <summary>My Page is missing or the list is empty</summary>
-              <p>
-                Confirm that Explorer is using a user token for the right app and Facebook account.
-                Check the next page of results if available. Generate a new user token with
-                <code>pages_show_list</code> and select the Page when reviewing access.
-                Ask a Page administrator to check your content creation access if it’s still missing.
-              </p>
-            </details>
-            <details>
-              <summary>My token expired, the Page ID differs or publishing failed</summary>
-              <p>
-                For <code>AUTH</code> or Graph error 190, repeat steps 2–4 with the same alias and
-                Page ID. For <code>ACCOUNT</code>, check that both values came from the same Page.
-                Give each additional Page its own alias. For <code>SCOPE</code>, check the app
-                permissions, your Page tasks and the permissions granted on the token.
-              </p>
-              <p>
-                <code>cli-uploader accounts remove my-page</code> forgets local access and keeps
-                upload history. To revoke a leaked token, remove the app’s access in Facebook settings.
-              </p>
-            </details>
-          </section>
-          <section id="instagram">
-            <h2>Connect Instagram</h2>
-            <p>
-              Publish a Reel straight from your computer with <a href="#install">cli-uploader v0.6.0
-              or later</a>. The CLI uses
-              <a href="https://github.com/fbsamples/reels_publishing_apis/tree/main/insta_reels_publishing_api_sample">Meta’s local video upload flow</a>.
-              It needs an Instagram <strong>Business or Creator</strong> account linked to a
-              Facebook Page. You don’t need to host your video online.
-            </p>
-            <p>
-              Already connected a Page with Instagram publishing permissions?
-              <a href="#instagram-existing">Use its saved token</a>. Otherwise, follow these steps.
-            </p>
-            <h3>1. Link your Instagram account and Page</h3>
-            <p>
-              On Instagram, open your profile and choose <b>Edit profile</b>. Under the professional
-              account information, choose <b>Page</b>, sign in to Facebook and select the Page you
-              manage. If you use a personal account, switch to a professional account first.
-              Make sure you have permission to create content on that Page.
-            </p>
-            <h3>2. Generate a Facebook user token</h3>
-            <ol>
-              <li>
-                In <a href="https://developers.facebook.com/apps/">Meta for Developers</a>, open
-                your app or create one. Add the use case for managing Instagram messages and content.
-                Choose <strong>Instagram API with Facebook Login</strong> for this flow.
-              </li>
-              <li>
-                Under <b>Use cases</b>, open <b>Customize</b> and enable
-                <code>instagram_basic</code>, <code>instagram_content_publish</code>,
-                <code>pages_show_list</code> and <code>pages_read_engagement</code>.
-                You may need to add the Page management use case to see the Page permissions.
-              </li>
-              <li>
-                In <a href="https://developers.facebook.com/tools/explorer/">Graph API Explorer</a>,
-                select the same app. Choose <b>Get User Access Token</b>, select the four permissions
-                and click <b>Generate Access Token</b>. Allow access to the Page and Instagram account.
-              </li>
-              <li>
-                Select <b>GET</b> and submit this path to find your linked accounts.
-              </li>
-            </ol>
-            <pre><code>me/accounts?fields=id,name,instagram_business_account{id,username}</code></pre>
-            <p>
-              Find the entry with your Instagram username. Use the <strong>outer Page ID</strong>
-              for <code>--page-id</code>. The nested <code>instagram_business_account.id</code>
-              is the Instagram ID you’ll verify later.
-            </p>
-            <h3>3. Save the token and sign in</h3>
-            <p>
-              Copy the <strong>user token from Explorer’s Access Token field</strong>. Save just
-              that value as a private UTF-8 text file named <code>instagram-token.txt</code> in your
-              home folder. Keep it out of Git, chat and shell history. On macOS or Linux run
-              <code>chmod 600 "$HOME/instagram-token.txt"</code>.
-            </p>
-            <p>
-              Replace <code>123456789</code> with the Page ID. Use a new alias such as
-              <code>my-reels</code> even if you already upload to the linked Page.
-            </p>
-            <pre><code>cli-uploader auth instagram --account my-reels --page-id 123456789 --token-file "$HOME/instagram-token.txt"</code></pre>
-            <h3 id="instagram-existing">Alternative for a saved Facebook Page</h3>
-            <p>
-              If the Page token already has the Instagram permissions above, you can copy it from
-              the Page alias instead of using a token file. Replace <code>my-page</code> with the
-              alias from <code>cli-uploader accounts list</code>.
-            </p>
-            <pre><code>cli-uploader auth instagram --account my-reels --facebook-account my-page</code></pre>
-            <h3>4. Verify the Instagram account</h3>
-            <pre><code>cli-uploader doctor --account my-reels --online --json</code></pre>
-            <p>
-              Check for <code>"verified": true</code>, your <code>@username</code> in
-              <code>account.title</code> and the Instagram ID in <code>account.channelId</code>.
-              This verifies the account link. Meta checks publishing permission during upload.
-              The token is now in your OS credential store. Delete the temporary file if you used one.
-            </p>
-            <details>
-              <summary>Missing account, permissions or expired token?</summary>
-              <p>
-                If the nested account is missing, check the Page connection, the assets selected
-                during consent and <code>instagram_basic</code>. For <code>SCOPE</code>, check
-                <code>instagram_content_publish</code> in the
-                <a href="https://developers.facebook.com/tools/debug/accesstoken/">Access Token Debugger</a>.
-                A token issued before adding permissions needs fresh consent. If the app is in
-                development, use an account with an app role.
-              </p>
-              <p>
-                For <code>AUTH</code>, sign in again with a fresh token and the same Instagram alias.
-                Each alias stores its own credential. Updating a Facebook alias leaves the Instagram
-                copy unchanged. Use <code>cli-uploader accounts remove my-reels</code> to forget it locally.
-              </p>
-            </details>
-          </section>
-          <section id="reels">
-            <h2>Publish an Instagram Reel</h2>
-            <p>
-              Use an MP4 or MOV with H.264 or HEVC video, 3 seconds to 15 minutes long, up to
-              1 GB and 1920 pixels wide. A vertical 9:16 video works well. The preview checks
-              container headers and file size. Meta performs the final encoding and audio checks.
-            </p>
-            <h3>Preview offline</h3>
-            <pre><code>cli-uploader upload clip.mp4 -p instagram -a my-reels --description "Behind the scenes #studio" --visibility public --dry-run --json</code></pre>
-            <p>
-              Check the alias and caption. You can include hashtags in <code>--description</code>.
-              An optional <code>--title</code> goes above it, separated by a blank line.
-              Keep the combined caption within 2,200 characters. Add <code>--share-to-feed</code>
-              to also share to the feed. The default is Reels only. JSON metadata accepts
-              <code>title</code>, <code>description</code>, <code>visibility</code> and
-              <code>shareToFeed</code>.
-            </p>
-            <h3>Publish now</h3>
-            <p>
-              <strong>This posts publicly as soon as processing finishes.</strong> Reels require
-              public visibility. This command has no draft or scheduling mode.
-              Replace <code>HASH</code> with <code>data.video.sha256</code> from your preview.
-              Keep the same caption and feed settings.
-            </p>
-            <pre><code>cli-uploader upload clip.mp4 -p instagram -a my-reels --description "Behind the scenes #studio" --visibility public --expect-sha256 HASH --json</code></pre>
-            <p>
-              Use the returned <code>data.videoId</code> to look up the published Reel and its link.
-            </p>
-            <pre><code>cli-uploader status MEDIA_ID -a my-reels --json</code></pre>
-            <details>
-              <summary>Still processing or unsure whether the Reel went live?</summary>
-              <p>
-                If you get <code>INTERRUPTED</code>, repeat the identical upload command to continue
-                waiting on the same container. To check progress without publishing, use
-                <code>error.details.containerId</code> in the next command.
-              </p>
-              <pre><code>cli-uploader status CONTAINER_ID --container -a my-reels --json</code></pre>
-              <p>
-                <code>FINISHED</code> means the video is ready to publish.
-                <code>PUBLISHED</code> means it was posted. For <code>CONFLICT</code>, inspect
-                the profile and <code>cli-uploader history</code> before retrying or clearing anything.
-              </p>
-            </details>
-          </section>
-          <section id="facebook-upload">
-            <h2>Upload to Facebook</h2>
-            <h3>Preview a Page draft</h3>
-            <p>
-              Replace <code>clip.mp4</code> with your video and use the alias from
-              <a href="#facebook">Page setup</a>. This preview runs offline.
-              Check the file, title, alias and <code>draft</code> visibility.
-            </p>
-            <pre><code>cli-uploader upload clip.mp4 --platform facebook --account my-page --title "Office comedy" --dry-run --json</code></pre>
-            <p>
-              To send an unpublished draft, replace <code>HASH</code> with
-              <code>data.video.sha256</code> from the preview and run the next command.
-              A draft transfers the video to Facebook. You can publish it later in Meta Business Suite.
-            </p>
-            <pre><code>cli-uploader upload clip.mp4 --platform facebook --account my-page --title "Office comedy" --expect-sha256 HASH --json</code></pre>
-            <h3>Publish now or schedule a new video</h3>
-            <p>
-              Choose one option before uploading. To publish immediately, add
-              <code>--visibility public</code> to the preview.
-            </p>
-            <pre><code>cli-uploader upload next.mp4 -p facebook -a my-page --title "Next episode" --visibility public --dry-run --json</code></pre>
-            <p>
-              To schedule public release, omit visibility and supply a time with a timezone,
-              10 minutes to 6 months after upload.
-              Replace the sample timestamp with your own.
-            </p>
-            <pre><code id="facebook-schedule">cli-uploader upload next.mp4 -p facebook -a my-page --title "Next episode" --schedule "YYYY-MM-DDT20:00:00+06:00" --dry-run --json</code></pre>
-            <p>
-              Review the result, then replace <code>--dry-run</code> with
-              <code>--expect-sha256 HASH</code> using that preview’s hash. Keep the other flags.
-              Page metadata files accept <code>title</code>, <code>description</code>,
-              <code>visibility</code> and <code>schedule</code>.
-            </p>
-            <h3>Check processing and publication</h3>
-            <p>
-              Replace <code>VIDEO_ID</code> with the returned <code>data.videoId</code>.
-              Check <code>processing</code> and <code>published</code> separately. A processed draft
-              can be ready and still unpublished. If the outcome is unclear, check
-              <a href="https://business.facebook.com/">Meta Business Suite</a> before trying again.
-            </p>
-            <pre><code>cli-uploader status VIDEO_ID --account my-page --json</code></pre>
-            <h3 id="facebook-profile">Share to a personal profile</h3>
-            <p>
-              Meta <a href="https://developers.facebook.com/docs/facebook-login/changelog/">removed direct profile publishing</a>.
-              Skip the Page setup and prepare the file and post text locally.
-            </p>
-            <pre><code>cli-uploader upload clip.mp4 -p facebook-profile --title "Office comedy" --dry-run</code></pre>
-            <p>
-              Remove <code>--dry-run</code> to open Facebook. Confirm your profile, attach the
-              file, paste the post text, choose your audience and publish in the browser.
-              The CLI sends no media and records no upload.
-            </p>
-          </section>
-          <section id="upload">
-            <h2>Upload or schedule on YouTube</h2>
-            <p>
-              Choose one example per file. The first sends a private video immediately. Subscriber
-              notifications are off by default.
-            </p>
-            <pre><code>cli-uploader upload clip.mp4 --title "My first Short"</code></pre>
-            <h3>Publish immediately</h3>
-            <pre><code>cli-uploader upload release.mp4 --title "Release day" --visibility public</code></pre>
-            <p>
-              Use <code>--visibility unlisted</code> to allow viewing by link. Use
-              <code>--notify-subscribers true</code> to request notifications.
-            </p>
-            <h3>Publish at a specific time</h3>
-            <pre><code>cli-uploader upload next.mp4 --title "Next episode" --schedule "2030-01-15T20:00:00+06:00"</code></pre>
-            <p>
-              Replace the date with a future timestamp and include the timezone. The example uses 8 PM in
-              Dhaka. YouTube receives the video privately now and publishes it publicly at that time.
-              Leave visibility private for scheduled uploads.
-            </p>
-            <h3>Check the result</h3>
-            <pre><code>cli-uploader history
-cli-uploader status VIDEO_ID_HERE</code></pre>
-            <p>Use the returned 11-character ID. An uploaded video may still be processing.</p>
-          </section>
-          <section id="metadata">
-            <h2>Metadata and captions</h2>
-            <p>
-              Save a file like this as <code>video.json</code>. A title is required. Omit optional fields
-              you don’t need. Command flags override individual fields.
-            </p>
-            <pre><code>{
-  "title": "Inside the studio",
-  "description": "A day behind the scenes.",
-  "tags": ["studio", "shorts"],
-  "category": "22",
-  "visibility": "private",
-  "notifySubscribers": false
-}</code></pre>
-            <pre><code>cli-uploader upload clip.mp4 --metadata video.json --captions english.srt --language en --dry-run</code></pre>
-            <p>
-              Review the preview before removing <code>--dry-run</code>. Supply one SRT or WebVTT track
-              up to 10 MB. Caption paths in JSON resolve from that file’s folder. Flag paths use the
-              current working directory.
-            </p>
-            <p>
-              To attach a missing track to an existing video, first check Studio, then use the following
-              command.
-            </p>
-            <pre><code>cli-uploader captions VIDEO_ID_HERE english.srt --language en</code></pre>
-          </section>
-          <section id="thumbnails">
-            <h2>Video and Shorts thumbnails</h2>
-            <p>
-              Use a PNG or JPEG. A vertical 9:16 cover works well for Shorts. Check the current video and
-              thumbnail URLs first.
-            </p>
-            <pre><code>cli-uploader thumbnail VIDEO_ID_HERE --json</code></pre>
-            <p>Preview the image offline. This reads the image header and computes a SHA-256 hash.</p>
-            <pre><code>cli-uploader thumbnail VIDEO_ID_HERE cover.png --dry-run --json</code></pre>
-            <p>
-              To replace the thumbnail, substitute <code>data.image.sha256</code> from the preview for
-              <code>HASH</code>. The command checks channel ownership and requires completed video
-              processing.
-            </p>
-            <pre><code>cli-uploader thumbnail VIDEO_ID_HERE cover.png --expect-sha256 HASH --json</code></pre>
-            <p class="small">
-              The video keeps its URL and visibility. Use <code>--account ALIAS</code> on each command to
-              select another channel.
+              <a href="./facebook-pages/#facebook-profile">skip sign-in</a>.
             </p>
           </section>
           <section id="agents">
             <h2>AI agent skill</h2>
             <p>
-              Install the CLI and connect <a href="#auth">YouTube</a>, a
-              <a href="#facebook">Facebook Page</a> or <a href="#instagram">Instagram</a>.
+              Install the CLI and connect <a href="./youtube/#auth">YouTube</a>, a
+              <a href="./facebook-pages/#facebook">Facebook Page</a> or <a href="./instagram-reels/#instagram">Instagram</a>.
               Then choose your agent.
               The built-in installer works offline.
             </p>
@@ -806,7 +433,7 @@ cli-uploader status VIDEO_ID_HERE</code></pre>
       <div class="wrap row">
         <a class="brand" href="#top"
           ><img src="./logo.svg" width="24" height="24" alt="" />cli-uploader</a
-        ><a href="#top">Back to top ↑</a>
+        ><a href="https://anwar.bd/">Anwarul Islam</a><a href="#top">Back to top ↑</a>
       </div>
     </footer>
     <div class="sr" aria-live="polite" id="notice"></div>

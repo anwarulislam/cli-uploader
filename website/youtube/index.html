@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Upload YouTube videos and Shorts from the command line | cli-uploader</title>
+    <meta name="description" content="Set up Google OAuth, upload a private video, schedule a public release, and add captions or a thumbnail with cli-uploader on macOS, Linux or Windows." />
+    <link rel="canonical" href="https://anwar.bd/cli-uploader/youtube/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Upload YouTube videos and Shorts from the command line | cli-uploader" />
+    <meta property="og:description" content="Set up Google OAuth, upload a private video, schedule a public release, and add captions or a thumbnail with cli-uploader on macOS, Linux or Windows." />
+    <meta property="og:url" content="https://anwar.bd/cli-uploader/youtube/" />
+    <meta property="og:image" content="https://anwar.bd/cli-uploader/preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="cli-uploader, a command-line video uploader for YouTube, Facebook Pages and Instagram Reels" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "cli-uploader",
+      "item": "https://anwar.bd/cli-uploader/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "YouTube",
+      "item": "https://anwar.bd/cli-uploader/youtube/"
+    }
+  ]
+}
+    </script>
+    <link rel="icon" href="../logo.svg" />
+    <link rel="preload" href="../fonts/plex.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../fonts/manrope.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../style.css" />
+    <script defer src="../site.js"></script>
+  </head>
+  <body id="top">
+    <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" /></symbol>
+      <symbol id="copy" viewBox="0 0 24 24">
+        <rect x="8" y="8" width="12" height="13" rx="2" />
+        <path d="M4 16H3V3h13v1" />
+      </symbol>
+    </svg>
+    <header>
+      <div class="wrap row">
+        <a class="brand" href="../"
+          ><img src="../logo.svg" width="28" height="28" alt="" />cli-uploader</a
+        >
+        <nav aria-label="Main">
+          <a href="../#install">Install</a><a href="../#usage">Usage</a><a href="../#agents">Agent skill</a>
+        </nav>
+        <a class="source" href="https://github.com/anwarulislam/cli-uploader">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18" />
+          </svg>
+          GitHub
+        </a>
+      </div>
+    </header>
+    <main>
+      <div class="mast">
+        <div class="wrap guide-intro">
+          <div class="crumb"><a href="../">cli-uploader</a> / YouTube</div>
+          <h1>Upload YouTube videos and Shorts from the command line</h1>
+          <p>Connect your channel once, then upload videos and Shorts from the terminal. Uploads start private. You can publish immediately or schedule a release with an explicit time zone.</p>
+          <a href="../#install">Install cli-uploader</a>
+        </div>
+      </div>
+      <div class="wrap docs">
+        <div class="jump">
+          <select aria-label="Jump to documentation section">
+            <option disabled selected>Jump to section</option>
+          </select>
+        </div>
+        <aside aria-label="Documentation sections">
+          <strong>On this page</strong>
+          <a href="#auth">Google sign-in</a>
+          <a href="#upload">Upload and schedule</a>
+          <a href="#metadata">Metadata and captions</a>
+          <a href="#thumbnails">Thumbnails</a>
+          <strong>Upload guides</strong>
+          <a href="../facebook-pages/">Facebook Pages</a>
+          <a href="../instagram-reels/">Instagram Reels</a>
+          <strong>Resources</strong>
+          <a href="../#install">Installation</a>
+          <a href="../#reference">Command reference</a>
+          <a href="../#recovery">Troubleshooting</a>
+        </aside>
+        <article>
+          <section id="auth">
+            <h2>Connect your YouTube channel</h2>
+            <p>
+              You can try a local preview before signing in. Replace <code>clip.mp4</code> with
+              your finished video. Check the file path, title and visibility in the result.
+            </p>
+            <pre><code>cli-uploader upload clip.mp4 --title "My first Short" --dry-run --json</code></pre>
+            <p>When you’re ready to upload, create a Google OAuth client for the CLI.</p>
+            <ol>
+              <li>
+                Choose a project in Google Cloud and
+                <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com"
+                  >enable YouTube Data API v3</a
+                >.
+              </li>
+              <li>
+                Set up the Google Auth Platform consent screen. For external apps in Testing, add your
+                Google account as a test user. These
+                <a href="https://developers.google.com/identity/protocols/oauth2#expiration"
+                  >refresh tokens expire after seven days</a
+                >.
+              </li>
+              <li>
+                In <a href="https://console.cloud.google.com/auth/clients">Clients</a>, create a
+                <b>Desktop app</b>. Download its JSON and save it privately. In this example it’s named
+                <code>client_secret.json</code>.
+              </li>
+              <li>
+                Run the command below and select your channel in the browser. Include
+                <code>--captions</code> for permission to add subtitle tracks. Omit it for standard
+                uploads.
+              </li>
+            </ol>
+            <pre><code>cli-uploader auth youtube --client-secrets ./client_secret.json --captions
+cli-uploader doctor --online</code></pre>
+            <p>
+              Credentials stay in macOS Keychain, Windows Credential Manager or a Linux Secret Service
+              keyring. Sign-in needs a browser on the same machine and an unlocked credential store. Keep
+              the downloaded JSON out of Git and chat.
+            </p>
+            <p>
+              For a second channel, add <code>--account studio</code> to sign-in and subsequent commands.
+              Otherwise the alias is <code>default</code>. Check channel IDs with
+              <code>cli-uploader accounts list</code>.
+            </p>
+          </section>
+          <section id="upload">
+            <h2>Upload or schedule on YouTube</h2>
+            <p>
+              Choose one example per file. The first sends a private video immediately. Subscriber
+              notifications are off by default.
+            </p>
+            <pre><code>cli-uploader upload clip.mp4 --title "My first Short"</code></pre>
+            <h3>Publish immediately</h3>
+            <pre><code>cli-uploader upload release.mp4 --title "Release day" --visibility public</code></pre>
+            <p>
+              Use <code>--visibility unlisted</code> to allow viewing by link. Use
+              <code>--notify-subscribers true</code> to request notifications.
+            </p>
+            <h3>Publish at a specific time</h3>
+            <pre><code>cli-uploader upload next.mp4 --title "Next episode" --schedule "2030-01-15T20:00:00+06:00"</code></pre>
+            <p>
+              Replace the date with a future timestamp and include the timezone. The example uses 8 PM in
+              Dhaka. YouTube receives the video privately now and publishes it publicly at that time.
+              Leave visibility private for scheduled uploads.
+            </p>
+            <h3>Check the result</h3>
+            <pre><code>cli-uploader history
+cli-uploader status VIDEO_ID_HERE</code></pre>
+            <p>Use the returned 11-character ID. An uploaded video may still be processing.</p>
+          </section>
+          <section id="metadata">
+            <h2>Metadata and captions</h2>
+            <p>
+              Save a file like this as <code>video.json</code>. A title is required. Omit optional fields
+              you don’t need. Command flags override individual fields.
+            </p>
+            <pre><code>{
+  "title": "Inside the studio",
+  "description": "A day behind the scenes.",
+  "tags": ["studio", "shorts"],
+  "category": "22",
+  "visibility": "private",
+  "notifySubscribers": false
+}</code></pre>
+            <pre><code>cli-uploader upload clip.mp4 --metadata video.json --captions english.srt --language en --dry-run</code></pre>
+            <p>
+              Review the preview before removing <code>--dry-run</code>. Supply one SRT or WebVTT track
+              up to 10 MB. Caption paths in JSON resolve from that file’s folder. Flag paths use the
+              current working directory.
+            </p>
+            <p>
+              To attach a missing track to an existing video, first check Studio, then use the following
+              command.
+            </p>
+            <pre><code>cli-uploader captions VIDEO_ID_HERE english.srt --language en</code></pre>
+          </section>
+          <section id="thumbnails">
+            <h2>Video and Shorts thumbnails</h2>
+            <p>
+              Use a PNG or JPEG. A vertical 9:16 cover works well for Shorts. Check the current video and
+              thumbnail URLs first.
+            </p>
+            <pre><code>cli-uploader thumbnail VIDEO_ID_HERE --json</code></pre>
+            <p>Preview the image offline. This reads the image header and computes a SHA-256 hash.</p>
+            <pre><code>cli-uploader thumbnail VIDEO_ID_HERE cover.png --dry-run --json</code></pre>
+            <p>
+              To replace the thumbnail, substitute <code>data.image.sha256</code> from the preview for
+              <code>HASH</code>. The command checks channel ownership and requires completed video
+              processing.
+            </p>
+            <pre><code>cli-uploader thumbnail VIDEO_ID_HERE cover.png --expect-sha256 HASH --json</code></pre>
+            <p class="small">
+              The video keeps its URL and visibility. Use <code>--account ALIAS</code> on each command to
+              select another channel.
+            </p>
+          </section>
+          <p>Need help with a stalled upload? <a href="../#recovery">Check upload history and recovery steps</a>.</p>
+        </article>
+      </div>
+    </main>
+    <footer>
+      <div class="wrap row">
+        <a class="brand" href="../"
+          ><img src="../logo.svg" width="24" height="24" alt="" />cli-uploader</a
+        ><a href="#top">Back to top ↑</a>
+      </div>
+    </footer>
+    <div class="sr" aria-live="polite" id="notice"></div>
+  </body>
+</html>

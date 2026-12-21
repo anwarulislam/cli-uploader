@@ -853,3 +853,59 @@ footer .brand {
 #agents pre code.prompt {
   white-space: pre-wrap;
 }
+
+.guide-links {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4%;
+  border-bottom: 1px solid var(--border);
+  padding-block: 28px;
+}
+.guide-links a {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.6;
+  text-decoration: none;
+}
+.guide-links strong {
+  display: block;
+  color: var(--green);
+  font: 500 16px/1.5 var(--mono);
+  margin-bottom: 6px;
+}
+.guide-links a:hover strong {
+  text-decoration: underline;
+}
+.guide-intro {
+  padding-block: clamp(36px, 5vw, 64px);
+}
+.crumb {
+  margin-bottom: 20px;
+  color: var(--quiet);
+  font: 500 14px/1.5 var(--mono);
+}
+.guide-intro h1 {
+  font-size: clamp(30px, 4vw, 52px);
+  letter-spacing: -0.055em;
+  max-width: 30ch;
+  text-wrap: balance;
+}
+.guide-intro p {
+  max-width: 70ch;
+  color: var(--muted);
+  font-size: 17px;
+  margin-block: 18px;
+}
+@media (max-width: 700px) {
+  .guide-links {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .guide-links strong {
+    margin-bottom: 2px;
+  }
+  footer .row {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+}

@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Upload videos to a Facebook Page from the command line | cli-uploader</title>
+    <meta name="description" content="Get a Facebook Page access token, verify your Page and use cli-uploader to send a draft, publish a video now or schedule it in your own time zone." />
+    <link rel="canonical" href="https://anwar.bd/cli-uploader/facebook-pages/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Upload videos to a Facebook Page from the command line | cli-uploader" />
+    <meta property="og:description" content="Get a Facebook Page access token, verify your Page and use cli-uploader to send a draft, publish a video now or schedule it in your own time zone." />
+    <meta property="og:url" content="https://anwar.bd/cli-uploader/facebook-pages/" />
+    <meta property="og:image" content="https://anwar.bd/cli-uploader/preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="cli-uploader, a command-line video uploader for YouTube, Facebook Pages and Instagram Reels" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "cli-uploader",
+      "item": "https://anwar.bd/cli-uploader/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Facebook Pages",
+      "item": "https://anwar.bd/cli-uploader/facebook-pages/"
+    }
+  ]
+}
+    </script>
+    <link rel="icon" href="../logo.svg" />
+    <link rel="preload" href="../fonts/plex.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../fonts/manrope.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../style.css" />
+    <script defer src="../site.js"></script>
+  </head>
+  <body id="top">
+    <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" /></symbol>
+      <symbol id="copy" viewBox="0 0 24 24">
+        <rect x="8" y="8" width="12" height="13" rx="2" />
+        <path d="M4 16H3V3h13v1" />
+      </symbol>
+    </svg>
+    <header>
+      <div class="wrap row">
+        <a class="brand" href="../"
+          ><img src="../logo.svg" width="28" height="28" alt="" />cli-uploader</a
+        >
+        <nav aria-label="Main">
+          <a href="../#install">Install</a><a href="../#usage">Usage</a><a href="../#agents">Agent skill</a>
+        </nav>
+        <a class="source" href="https://github.com/anwarulislam/cli-uploader">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18" />
+          </svg>
+          GitHub
+        </a>
+      </div>
+    </header>
+    <main>
+      <div class="mast">
+        <div class="wrap guide-intro">
+          <div class="crumb"><a href="../">cli-uploader</a> / Facebook Pages</div>
+          <h1>Upload videos to a Facebook Page from the command line</h1>
+          <p>Use a Page access token to upload a draft or schedule a public video. For a personal profile, <a href="#facebook-profile">prepare the post locally</a> and finish sharing in Facebook.</p>
+          <a href="../#install">Install cli-uploader</a>
+        </div>
+      </div>
+      <div class="wrap docs">
+        <div class="jump">
+          <select aria-label="Jump to documentation section">
+            <option disabled selected>Jump to section</option>
+          </select>
+        </div>
+        <aside aria-label="Documentation sections">
+          <strong>On this page</strong>
+          <a href="#facebook">Get a Page token</a>
+          <a href="#facebook-upload">Upload a video</a>
+          <strong>Upload guides</strong>
+          <a href="../youtube/">YouTube</a>
+          <a href="../instagram-reels/">Instagram Reels</a>
+          <strong>Resources</strong>
+          <a href="../#install">Installation</a>
+          <a href="../#reference">Command reference</a>
+          <a href="../#recovery">Troubleshooting</a>
+        </aside>
+        <article>
+          <section id="facebook">
+            <h2>Get a Facebook Page access token</h2>
+            <p>
+              To upload directly, you need a Facebook Page where you can create content, a Meta
+              developer account and <a href="../#install">cli-uploader v0.5.0 or later</a>.
+              Run <code>cli-uploader --version</code> to check. Posting to a
+              <a href="#facebook-profile">personal profile</a> takes no token.
+            </p>
+            <h3>1. Set up your Meta app</h3>
+            <ol>
+              <li>
+                Sign in to <a href="https://developers.facebook.com/apps/">Meta for Developers</a>
+                with the Facebook account that manages the Page. Complete developer registration if
+                prompted. Open an existing app or choose <b>Create App</b> and enter a name and contact email.
+              </li>
+              <li>
+                In <b>Use cases</b>, look under <b>Content management</b> for
+                <b>Manage everything on your Page</b>. Follow the prompts to finish creating the app.
+              </li>
+              <li>
+                On the app dashboard, open <b>Use cases</b>, then <b>Customize</b> for the Page use case.
+                Under <b>Permissions and features</b>, add any missing
+                <a href="https://developers.facebook.com/docs/graph-api/reference/page/videos/">video permissions</a>.
+                You need <code>pages_show_list</code> to find Pages, <code>pages_read_engagement</code>
+                to read Page information and <code>pages_manage_posts</code> to publish.
+              </li>
+            </ol>
+            <p class="small">
+              You can test with an account that has a role on the app. For people outside the app’s
+              roles, check Meta’s <a href="https://developers.facebook.com/docs/resp-plat-initiatives/app-review/introduction/">App Review requirements</a>.
+            </p>
+            <h3>2. Generate a user token</h3>
+            <p>
+              Open <a href="https://developers.facebook.com/tools/explorer/">Graph API Explorer</a>.
+              Under <b>Meta App</b>, select the app you just configured. Under <b>User or Page</b>,
+              choose <b>Get User Access Token</b>. Select the three permissions above, click
+              <b>Generate Access Token</b> and grant access to the intended Page in the Facebook prompt.
+            </p>
+            <p>
+              This user token lets Explorer list your Pages. Keep it in Explorer.
+              The CLI needs the <strong>Page token</strong> you’ll get next.
+            </p>
+            <details>
+              <summary>Using the CLI regularly?</summary>
+              <p>
+                Explorer tokens can expire quickly. Before the next step, inspect the user token in
+                Meta’s <a href="https://developers.facebook.com/tools/debug/accesstoken/">Access Token Debugger</a>.
+                If offered, choose <b>Extend Access Token</b> and replace the user token in Explorer
+                with the extended one. Then fetch a fresh Page token below. You can check its type,
+                permissions and expiry in the same debugger. The CLI does not refresh Facebook tokens.
+              </p>
+            </details>
+            <h3>3. Find the Page ID and token</h3>
+            <p>
+              In Explorer, select <b>GET</b>, keep the API version selected and replace the query
+              path with the following. Click <b>Submit</b>.
+            </p>
+            <pre><code>me/accounts?fields=id,name,access_token,tasks</code></pre>
+            <p>
+              In <code>data</code>, find the entry whose <code>name</code> matches your Page.
+              Take both values from that entry. The numeric <code>id</code> is your Page ID.
+              The <code>access_token</code> beside it is the Page token.
+              Check <code>tasks</code> for content creation access, such as
+              <code>PROFILE_PLUS_CREATE_CONTENT</code> or <code>CREATE_CONTENT</code>.
+            </p>
+            <p>
+              <strong>Keep the response private.</strong> It can contain tokens for several Pages.
+              Never share it in screenshots, GitHub issues or chat.
+            </p>
+            <h3>4. Connect the Page and verify it</h3>
+            <p>
+              In a plain-text editor, save only the Page token, without quotes or JSON, as
+              <code>page-token.txt</code> in your home folder. On Windows, use Notepad and save
+              in UTF-8 under <code>%USERPROFILE%</code>. On macOS or Linux, restrict access to
+              your user with <code>chmod 600 "$HOME/page-token.txt"</code>.
+            </p>
+            <p>
+              Replace <code>123456789</code> with your Page ID. Choose an unused alias in place of
+              <code>my-page</code> and use it throughout. These commands work in macOS and Linux
+              shells and Windows PowerShell.
+            </p>
+            <pre><code>cli-uploader auth facebook --account my-page --page-id 123456789 --token-file "$HOME/page-token.txt"</code></pre>
+            <pre><code>cli-uploader accounts list --json
+cli-uploader doctor --account my-page --online --json</code></pre>
+            <p>
+              Look for <code>"verified": true</code> in the doctor result. Under <code>account</code>,
+              confirm that <code>platform</code> is <code>facebook</code>, <code>title</code> matches
+              the Page name and <code>channelId</code> is the Page ID. This verifies identity.
+              Facebook checks publishing access when you upload.
+            </p>
+            <p>
+              After verification, delete the temporary token file. The CLI keeps a copy in macOS
+              Keychain, Windows Credential Manager or an unlocked Linux Secret Service keyring.
+              A secret manager can also pipe the token to <code>--token-file -</code>.
+            </p>
+            <details>
+              <summary>My Page is missing or the list is empty</summary>
+              <p>
+                Confirm that Explorer is using a user token for the right app and Facebook account.
+                Check the next page of results if available. Generate a new user token with
+                <code>pages_show_list</code> and select the Page when reviewing access.
+                Ask a Page administrator to check your content creation access if it’s still missing.
+              </p>
+            </details>
+            <details>
+              <summary>My token expired, the Page ID differs or publishing failed</summary>
+              <p>
+                For <code>AUTH</code> or Graph error 190, repeat steps 2–4 with the same alias and
+                Page ID. For <code>ACCOUNT</code>, check that both values came from the same Page.
+                Give each additional Page its own alias. For <code>SCOPE</code>, check the app
+                permissions, your Page tasks and the permissions granted on the token.
+              </p>
+              <p>
+                <code>cli-uploader accounts remove my-page</code> forgets local access and keeps
+                upload history. To revoke a leaked token, remove the app’s access in Facebook settings.
+              </p>
+            </details>
+          </section>
+          <section id="facebook-upload">
+            <h2>Upload to Facebook</h2>
+            <h3>Preview a Page draft</h3>
+            <p>
+              Replace <code>clip.mp4</code> with your video and use the alias from
+              <a href="#facebook">Page setup</a>. This preview runs offline.
+              Check the file, title, alias and <code>draft</code> visibility.
+            </p>
+            <pre><code>cli-uploader upload clip.mp4 --platform facebook --account my-page --title "Office comedy" --dry-run --json</code></pre>
+            <p>
+              To send an unpublished draft, replace <code>HASH</code> with
+              <code>data.video.sha256</code> from the preview and run the next command.
+              A draft transfers the video to Facebook. You can publish it later in Meta Business Suite.
+            </p>
+            <pre><code>cli-uploader upload clip.mp4 --platform facebook --account my-page --title "Office comedy" --expect-sha256 HASH --json</code></pre>
+            <h3>Publish now or schedule a new video</h3>
+            <p>
+              Choose one option before uploading. To publish immediately, add
+              <code>--visibility public</code> to the preview.
+            </p>
+            <pre><code>cli-uploader upload next.mp4 -p facebook -a my-page --title "Next episode" --visibility public --dry-run --json</code></pre>
+            <p>
+              To schedule public release, omit visibility and supply a time with a timezone,
+              10 minutes to 6 months after upload.
+              Replace the sample timestamp with your own.
+            </p>
+            <pre><code id="facebook-schedule">cli-uploader upload next.mp4 -p facebook -a my-page --title "Next episode" --schedule "YYYY-MM-DDT20:00:00+06:00" --dry-run --json</code></pre>
+            <p>
+              Review the result, then replace <code>--dry-run</code> with
+              <code>--expect-sha256 HASH</code> using that preview’s hash. Keep the other flags.
+              Page metadata files accept <code>title</code>, <code>description</code>,
+              <code>visibility</code> and <code>schedule</code>.
+            </p>
+            <h3>Check processing and publication</h3>
+            <p>
+              Replace <code>VIDEO_ID</code> with the returned <code>data.videoId</code>.
+              Check <code>processing</code> and <code>published</code> separately. A processed draft
+              can be ready and still unpublished. If the outcome is unclear, check
+              <a href="https://business.facebook.com/">Meta Business Suite</a> before trying again.
+            </p>
+            <pre><code>cli-uploader status VIDEO_ID --account my-page --json</code></pre>
+            <h3 id="facebook-profile">Share to a personal profile</h3>
+            <p>
+              Meta <a href="https://developers.facebook.com/docs/facebook-login/changelog/">removed direct profile publishing</a>.
+              Skip the Page setup and prepare the file and post text locally.
+            </p>
+            <pre><code>cli-uploader upload clip.mp4 -p facebook-profile --title "Office comedy" --dry-run</code></pre>
+            <p>
+              Remove <code>--dry-run</code> to open Facebook. Confirm your profile, attach the
+              file, paste the post text, choose your audience and publish in the browser.
+              The CLI sends no media and records no upload.
+            </p>
+          </section>
+          <p>Need help with a stalled upload? <a href="../#recovery">Check upload history and recovery steps</a>.</p>
+        </article>
+      </div>
+    </main>
+    <footer>
+      <div class="wrap row">
+        <a class="brand" href="../"
+          ><img src="../logo.svg" width="24" height="24" alt="" />cli-uploader</a
+        ><a href="#top">Back to top ↑</a>
+      </div>
+    </footer>
+    <div class="sr" aria-live="polite" id="notice"></div>
+  </body>
+</html>

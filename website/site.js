@@ -1,71 +1,97 @@
 const $ = (s) => document.querySelector(s);
 const all = (s) => document.querySelectorAll(s);
-const systems = {
-  darwin: {
-    name: "macOS",
-    cpus: [
-      ["arm64", "Apple silicon"],
-      ["amd64", "Intel"],
-    ],
-  },
-  linux: {
-    name: "Linux",
-    cpus: [
-      ["amd64", "x64"],
-      ["arm64", "ARM64"],
-    ],
-  },
-  windows: {
-    name: "Windows",
-    cpus: [
-      ["amd64", "x64"],
-      ["arm64", "ARM64"],
-    ],
-  },
-};
-const unixInstall = $("#install-code").textContent;
-const arch = $("#arch");
-let platform;
-function download() {
-  const name = "cli-uploader-" + platform + "-" + arch.value;
-  const format = platform === "windows" ? ".zip" : ".tar.gz";
-  const file = name + format;
-  $("#format").textContent = format;
-  if (platform !== "windows") {
-    $("#install-code").textContent = unixInstall.replaceAll("cli-uploader-darwin-arm64", name);
-  }
-  $("#archive").href = "./downloads/" + file;
-  $("#archive").title = file;
-  $("#filename").textContent = file;
-}
-function choose(os) {
-  platform = os;
-  const win = os === "windows";
-  all("[data-os]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.os === os));
-  arch.replaceChildren(...systems[os].cpus.map(([value, name]) => new Option(name, value)));
 
-  $("#note").textContent = win
-    ? "Extract the ZIP and run this in PowerShell from the extracted folder."
-    : "Run these commands in the folder containing the downloaded archive.";
-  if (win) {
-    $("#install-code").textContent =
-      '$dir = "$HOME\\bin"\nNew-Item -ItemType Directory -Force $dir\nCopy-Item .\\cli-uploader.exe $dir\n$env:Path = "$dir;$env:Path"\ncli-uploader --version';
+// Existing releases, skills and bookmarks point to the original single-page guide.
+if ($("#install")) {
+  const guides = {
+    youtube: ["auth", "upload", "metadata", "thumbnails"],
+    "facebook-pages": ["facebook", "facebook-upload", "facebook-profile"],
+    "instagram-reels": ["instagram", "instagram-existing", "reels"],
+  };
+  function followGuide() {
+    for (const [slug, anchors] of Object.entries(guides)) {
+      if (anchors.includes(location.hash.slice(1))) {
+        location.replace(`./${slug}/${location.search}${location.hash}`);
+        return;
+      }
+    }
   }
-  $("#path-note").textContent = win
-    ? "Add your user bin folder to Path in Environment Variables for future sessions."
-    : "Keep the export line in your shell profile for new sessions.";
-  download();
+  followGuide();
+  addEventListener("hashchange", followGuide);
 }
-all("[data-os]").forEach((b) => b.addEventListener("click", () => choose(b.dataset.os)));
-arch.addEventListener("change", download);
-const agent = navigator.userAgent;
-choose(
-  /Windows/.test(agent) ? "windows" : /Linux/.test(agent) && !/Android/.test(agent) ? "linux" : "darwin",
-);
-// Keep the example inside the Page API's scheduling window.
-const schedule = $("#facebook-schedule");
-const nextWeek = new Date(Date.now() + 7 * 86400000);
-schedule.textContent = schedule.textContent.replace("YYYY-MM-DD", nextWeek.toISOString().slice(0, 10));
+
+if ($("#install-code")) {
+  const systems = {
+    darwin: {
+      name: "macOS",
+      cpus: [
+        ["arm64", "Apple silicon"],
+        ["amd64", "Intel"],
+      ],
+    },
+    linux: {
+      name: "Linux",
+      cpus: [
+        ["amd64", "x64"],
+        ["arm64", "ARM64"],
+      ],
+    },
+    windows: {
+      name: "Windows",
+      cpus: [
+        ["amd64", "x64"],
+        ["arm64", "ARM64"],
+      ],
+    },
+  };
+  const unixInstall = $("#install-code").textContent;
+  const arch = $("#arch");
+  let platform;
+  function download() {
+    const name = "cli-uploader-" + platform + "-" + arch.value;
+    const format = platform === "windows" ? ".zip" : ".tar.gz";
+    const file = name + format;
+    $("#format").textContent = format;
+    if (platform !== "windows") {
+      $("#install-code").textContent = unixInstall.replaceAll("cli-uploader-darwin-arm64", name);
+    }
+    $("#archive").href = "./downloads/" + file;
+    $("#archive").title = file;
+    $("#filename").textContent = file;
+  }
+  function choose(os) {
+    platform = os;
+    const win = os === "windows";
+    all("[data-os]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.os === os));
+    arch.replaceChildren(...systems[os].cpus.map(([value, name]) => new Option(name, value)));
+
+    $("#note").textContent = win
+      ? "Extract the ZIP and run this in PowerShell from the extracted folder."
+      : "Run these commands in the folder containing the downloaded archive.";
+    if (win) {
+      $("#install-code").textContent =
+        '$dir = "$HOME\\bin"\nNew-Item -ItemType Directory -Force $dir\nCopy-Item .\\cli-uploader.exe $dir\n$env:Path = "$dir;$env:Path"\ncli-uploader --version';
+    }
+    $("#path-note").textContent = win
+      ? "Add your user bin folder to Path in Environment Variables for future sessions."
+      : "Keep the export line in your shell profile for new sessions.";
+    download();
+  }
+  all("[data-os]").forEach((b) => b.addEventListener("click", () => choose(b.dataset.os)));
+  arch.addEventListener("change", download);
+  const agent = navigator.userAgent;
+  choose(
+    /Windows/.test(agent) ? "windows" : /Linux/.test(agent) && !/Android/.test(agent) ? "linux" : "darwin",
+  );
+}
+
+if ($("#facebook-schedule")) {
+  // Keep the example inside the Page API's scheduling window.
+  const schedule = $("#facebook-schedule");
+  const nextWeek = new Date(Date.now() + 7 * 86400000);
+  schedule.textContent = schedule.textContent.replace("YYYY-MM-DD", nextWeek.toISOString().slice(0, 10));
+}
+
 all("article pre").forEach((pre) => {
   const code = pre.querySelector("code");
   const btn = document.createElement("button");
@@ -101,11 +127,11 @@ function bindCopy(btn, code) {
     }, 1800);
   });
 }
-const links = Array.from(all("aside a"));
+const links = Array.from(all('aside a[href^="#"]'));
 const jump = $(".jump select");
-links.forEach((link) => jump.add(new Option(link.textContent, link.hash)));
+all("aside a").forEach((link) => jump.add(new Option(link.textContent, link.getAttribute("href"))));
 jump.addEventListener("change", () => {
-  location.hash = jump.value;
+  location.assign(jump.value);
   jump.selectedIndex = 0;
 });
 function active() {
@@ -121,30 +147,6 @@ function active() {
 }
 addEventListener("scroll", active, { passive: true });
 active();
-
-// These examples only render text. The browser never reads or sends a video.
-const output = $("#full-output");
-const command = $("#example");
-const expand = $("#expand");
-const plan = JSON.parse($(".output code").textContent);
-const examples = {
-  preview: {
-    command: 'cli-uploader upload clip.mp4 --title "Release notes" --dry-run',
-    result: plan,
-  },
-  schedule: {
-    command:
-      'cli-uploader upload clip.mp4 --title "Release notes" --schedule "2030-01-15T20:00:00+06:00" --dry-run',
-    result: {
-      ...plan,
-      metadata: { ...plan.metadata, schedule: "2030-01-15T14:00:00.000Z" },
-    },
-  },
-  doctor: {
-    command: "cli-uploader doctor",
-    result: { account: null, media: "built-in", ready: false, verified: false, version: "0.6.0" },
-  },
-};
 
 function highlight(code, text, isJSON = false) {
   const syntax = isJSON
@@ -169,24 +171,50 @@ function highlight(code, text, isJSON = false) {
   code.replaceChildren(...parts);
 }
 
-function setExpanded(open) {
-  output.classList.toggle("expanded", open);
-  expand.setAttribute("aria-expanded", String(open));
-  expand.textContent = open ? "Collapse ↑" : "Show full output ↓";
-  output.scrollTop = 0;
+if ($("#full-output")) {
+  // These examples only render text. The browser never reads or sends a video.
+  const output = $("#full-output");
+  const command = $("#example");
+  const expand = $("#expand");
+  const plan = JSON.parse($(".output code").textContent);
+  const examples = {
+    preview: {
+      command: 'cli-uploader upload clip.mp4 --title "Release notes" --dry-run',
+      result: plan,
+    },
+    schedule: {
+      command:
+        'cli-uploader upload clip.mp4 --title "Release notes" --schedule "2030-01-15T20:00:00+06:00" --dry-run',
+      result: {
+        ...plan,
+        metadata: { ...plan.metadata, schedule: "2030-01-15T14:00:00.000Z" },
+      },
+    },
+    doctor: {
+      command: "cli-uploader doctor",
+      result: { account: null, media: "built-in", ready: false, verified: false, version: "0.6.0" },
+    },
+  };
+
+  function setExpanded(open) {
+    output.classList.toggle("expanded", open);
+    expand.setAttribute("aria-expanded", String(open));
+    expand.textContent = open ? "Collapse ↑" : "Show full output ↓";
+    output.scrollTop = 0;
+  }
+  function demo(name) {
+    all("[data-demo]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.demo === name)));
+    const item = examples[name];
+    highlight(command, item.command);
+    highlight($(".output code"), JSON.stringify(item.result, null, 2), true);
+    setExpanded(false);
+    expand.hidden = name === "doctor";
+  }
+  all("[data-demo]").forEach((b) => b.addEventListener("click", () => demo(b.dataset.demo)));
+  expand.addEventListener("click", () => setExpanded(!output.classList.contains("expanded")));
+  bindCopy($(".terminal .copy"), command);
+  demo("preview");
 }
-function demo(name) {
-  all("[data-demo]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.demo === name)));
-  const item = examples[name];
-  highlight(command, item.command);
-  highlight($(".output code"), JSON.stringify(item.result, null, 2), true);
-  setExpanded(false);
-  expand.hidden = name === "doctor";
-}
-all("[data-demo]").forEach((b) => b.addEventListener("click", () => demo(b.dataset.demo)));
-expand.addEventListener("click", () => setExpanded(!output.classList.contains("expanded")));
-bindCopy($(".terminal .copy"), command);
-demo("preview");
 all("article pre code").forEach((code) => {
   if (code.id !== "install-code") highlight(code, code.textContent, code.textContent.startsWith("{"));
 });

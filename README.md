@@ -2,7 +2,7 @@
 
 A standalone Go CLI for publishing videos to YouTube, Facebook Pages and Instagram Reels. Scheduling is available on YouTube and Facebook Pages. It can resume transfers, prepare personal Facebook profile posts for manual sharing, and return structured results for an AI agent. YouTube also supports thumbnail updates and separate caption tracks. The renderer can be Hyperframes or any tool that exports a supported video file.
 
-[Website](https://anwar.bd/cli-uploader/) · [Downloads](https://github.com/anwarulislam/cli-uploader/releases/latest) · [Instagram setup](https://anwar.bd/cli-uploader/#instagram) · [Facebook setup](https://anwar.bd/cli-uploader/#facebook) · [Agent skill](https://anwar.bd/cli-uploader/#agents)
+[Website](https://anwar.bd/cli-uploader/) · [Downloads](https://github.com/anwarulislam/cli-uploader/releases/latest) · [YouTube setup](https://anwar.bd/cli-uploader/youtube/) · [Instagram setup](https://anwar.bd/cli-uploader/instagram-reels/) · [Facebook setup](https://anwar.bd/cli-uploader/facebook-pages/) · [Agent skill](https://anwar.bd/cli-uploader/#agents)
 
 ## Install
 
@@ -88,7 +88,7 @@ The desktop client credentials and refresh token are saved with the OS credentia
 
 ## Instagram Reels
 
-The [Instagram setup guide](https://anwar.bd/cli-uploader/#instagram) explains how to link an Instagram Business or Creator account to a Facebook Page. This CLI uses [Meta’s local file upload flow](https://github.com/fbsamples/reels_publishing_apis/tree/main/insta_reels_publishing_api_sample) with Facebook Login. Personal accounts, photos, carousels, Stories, drafts and scheduling are outside this Reel command.
+The [Instagram setup guide](https://anwar.bd/cli-uploader/instagram-reels/) explains how to link an Instagram Business or Creator account to a Facebook Page. This CLI uses [Meta’s local file upload flow](https://github.com/fbsamples/reels_publishing_apis/tree/main/insta_reels_publishing_api_sample) with Facebook Login. Personal accounts, photos, carousels, Stories, drafts and scheduling are outside this Reel command.
 
 Use Graph API Explorer to generate a Facebook user token with `pages_show_list`, `pages_read_engagement`, `instagram_basic` and `instagram_content_publish`. Grant access to the Page and Instagram account. Query `me/accounts?fields=id,name,instagram_business_account{id,username}`. For the matching username, replace `123456789` below with the outer Page ID. Save the user token alone in a private text file or pipe it from a secret manager with `--token-file -`.
 
@@ -111,7 +111,7 @@ For an interrupted processing wait, repeat the identical command to continue wit
 
 ## Facebook Pages
 
-Use a Meta app with `pages_show_list`, `pages_read_engagement` and `pages_manage_posts`. The person granting access needs the `CREATE_CONTENT` task on the Page. Follow the [step-by-step setup guide](https://anwar.bd/cli-uploader/#facebook) to obtain the numeric Page ID and its **Page access token**. For example, use `GET /me/accounts?fields=id,name,access_token,tasks` with a user token in Graph API Explorer and select the matching Page. Keep tokens out of Git, logs and chat.
+Use a Meta app with `pages_show_list`, `pages_read_engagement` and `pages_manage_posts`. The person granting access needs the `CREATE_CONTENT` task on the Page. Follow the [step-by-step setup guide](https://anwar.bd/cli-uploader/facebook-pages/) to obtain the numeric Page ID and its **Page access token**. For example, use `GET /me/accounts?fields=id,name,access_token,tasks` with a user token in Graph API Explorer and select the matching Page. Keep tokens out of Git, logs and chat.
 
 Save just the Page token in a private text file or pipe it from a secret manager with `--token-file -`. Replace `123456789` with your Page ID and choose an unused alias.
 
@@ -213,7 +213,7 @@ Serve the contents of `website/` under `/cli-uploader/` after generating the dow
 
 ### Publish to anwar.bd
 
-With Wrangler authenticated for the anwar.bd zone, stage the site from the release tag and fetch its exact downloads. Move any previous `dist/site` aside first. Run from the repository root.
+With Wrangler authenticated for the anwar.bd zone, stage the site from the release tag and fetch its exact downloads. For a site-only update, archive the reviewed website commit instead of the tag and keep the downloads from the current release. Check that the versions match. Move any previous `dist/site` aside first. Run from the repository root.
 
 ```sh
 set -e

@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Publish Instagram Reels from the command line | cli-uploader</title>
+    <meta name="description" content="Upload an MP4 or MOV directly to Instagram Reels. Connect a Business or Creator account, preview the caption offline and check the published Reel from your terminal." />
+    <link rel="canonical" href="https://anwar.bd/cli-uploader/instagram-reels/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Publish Instagram Reels from the command line | cli-uploader" />
+    <meta property="og:description" content="Upload an MP4 or MOV directly to Instagram Reels. Connect a Business or Creator account, preview the caption offline and check the published Reel from your terminal." />
+    <meta property="og:url" content="https://anwar.bd/cli-uploader/instagram-reels/" />
+    <meta property="og:image" content="https://anwar.bd/cli-uploader/preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="cli-uploader, a command-line video uploader for YouTube, Facebook Pages and Instagram Reels" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "cli-uploader",
+      "item": "https://anwar.bd/cli-uploader/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Instagram Reels",
+      "item": "https://anwar.bd/cli-uploader/instagram-reels/"
+    }
+  ]
+}
+    </script>
+    <link rel="icon" href="../logo.svg" />
+    <link rel="preload" href="../fonts/plex.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../fonts/manrope.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../style.css" />
+    <script defer src="../site.js"></script>
+  </head>
+  <body id="top">
+    <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" /></symbol>
+      <symbol id="copy" viewBox="0 0 24 24">
+        <rect x="8" y="8" width="12" height="13" rx="2" />
+        <path d="M4 16H3V3h13v1" />
+      </symbol>
+    </svg>
+    <header>
+      <div class="wrap row">
+        <a class="brand" href="../"
+          ><img src="../logo.svg" width="28" height="28" alt="" />cli-uploader</a
+        >
+        <nav aria-label="Main">
+          <a href="../#install">Install</a><a href="../#usage">Usage</a><a href="../#agents">Agent skill</a>
+        </nav>
+        <a class="source" href="https://github.com/anwarulislam/cli-uploader">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18" />
+          </svg>
+          GitHub
+        </a>
+      </div>
+    </header>
+    <main>
+      <div class="mast">
+        <div class="wrap guide-intro">
+          <div class="crumb"><a href="../">cli-uploader</a> / Instagram Reels</div>
+          <h1>Publish Instagram Reels from the command line</h1>
+          <p>Upload an MP4 or MOV directly from your computer, preview the caption and choose whether to share it to your feed. Reels go live when processing finishes.</p>
+          <a href="../#install">Install cli-uploader</a>
+        </div>
+      </div>
+      <div class="wrap docs">
+        <div class="jump">
+          <select aria-label="Jump to documentation section">
+            <option disabled selected>Jump to section</option>
+          </select>
+        </div>
+        <aside aria-label="Documentation sections">
+          <strong>On this page</strong>
+          <a href="#instagram">Connect Instagram</a>
+          <a href="#reels">Publish a Reel</a>
+          <strong>Upload guides</strong>
+          <a href="../youtube/">YouTube</a>
+          <a href="../facebook-pages/">Facebook Pages</a>
+          <strong>Resources</strong>
+          <a href="../#install">Installation</a>
+          <a href="../#reference">Command reference</a>
+          <a href="../#recovery">Troubleshooting</a>
+        </aside>
+        <article>
+          <section id="instagram">
+            <h2>Connect Instagram</h2>
+            <p>
+              Use <a href="../#install">cli-uploader v0.6.0 or later</a> for
+              <a href="https://github.com/fbsamples/reels_publishing_apis/tree/main/insta_reels_publishing_api_sample">Meta’s local video upload flow</a>.
+              You’ll need an Instagram <strong>Business or Creator</strong> account linked to a
+              Facebook Page. You don’t need to host your video online.
+            </p>
+            <p>
+              Already connected a Page with Instagram publishing permissions?
+              <a href="#instagram-existing">Use its saved token</a>. Otherwise, follow these steps.
+            </p>
+            <h3>1. Link your Instagram account and Page</h3>
+            <p>
+              On Instagram, open your profile and choose <b>Edit profile</b>. Under the professional
+              account information, choose <b>Page</b>, sign in to Facebook and select the Page you
+              manage. If you use a personal account, switch to a professional account first.
+              Make sure you have permission to create content on that Page.
+            </p>
+            <h3>2. Generate a Facebook user token</h3>
+            <ol>
+              <li>
+                In <a href="https://developers.facebook.com/apps/">Meta for Developers</a>, open
+                your app or create one. Add the use case for managing Instagram messages and content.
+                Choose <strong>Instagram API with Facebook Login</strong> for this flow.
+              </li>
+              <li>
+                Under <b>Use cases</b>, open <b>Customize</b> and enable
+                <code>instagram_basic</code>, <code>instagram_content_publish</code>,
+                <code>pages_show_list</code> and <code>pages_read_engagement</code>.
+                You may need to add the Page management use case to see the Page permissions.
+              </li>
+              <li>
+                In <a href="https://developers.facebook.com/tools/explorer/">Graph API Explorer</a>,
+                select the same app. Choose <b>Get User Access Token</b>, select the four permissions
+                and click <b>Generate Access Token</b>. Allow access to the Page and Instagram account.
+              </li>
+              <li>
+                Select <b>GET</b> and submit this path to find your linked accounts.
+              </li>
+            </ol>
+            <pre><code>me/accounts?fields=id,name,instagram_business_account{id,username}</code></pre>
+            <p>
+              Find the entry with your Instagram username. Use the <strong>outer Page ID</strong>
+              for <code>--page-id</code>. The nested <code>instagram_business_account.id</code>
+              is the Instagram ID you’ll verify later.
+            </p>
+            <h3>3. Save the token and sign in</h3>
+            <p>
+              Copy the <strong>user token from Explorer’s Access Token field</strong>. Save just
+              that value as a private UTF-8 text file named <code>instagram-token.txt</code> in your
+              home folder. Keep it out of Git, chat and shell history. On macOS or Linux run
+              <code>chmod 600 "$HOME/instagram-token.txt"</code>.
+            </p>
+            <p>
+              Replace <code>123456789</code> with the Page ID. Use a new alias such as
+              <code>my-reels</code> even if you already upload to the linked Page.
+            </p>
+            <pre><code>cli-uploader auth instagram --account my-reels --page-id 123456789 --token-file "$HOME/instagram-token.txt"</code></pre>
+            <h3 id="instagram-existing">Alternative for a saved Facebook Page</h3>
+            <p>
+              If the Page token already has the Instagram permissions above, you can copy it from
+              the Page alias instead of using a token file. Replace <code>my-page</code> with the
+              alias from <code>cli-uploader accounts list</code>.
+            </p>
+            <pre><code>cli-uploader auth instagram --account my-reels --facebook-account my-page</code></pre>
+            <h3>4. Verify the Instagram account</h3>
+            <pre><code>cli-uploader doctor --account my-reels --online --json</code></pre>
+            <p>
+              Check for <code>"verified": true</code>, your <code>@username</code> in
+              <code>account.title</code> and the Instagram ID in <code>account.channelId</code>.
+              This verifies the account link. Meta checks publishing permission during upload.
+              The token is now in your OS credential store. Delete the temporary file if you used one.
+            </p>
+            <details>
+              <summary>Missing account, permissions or expired token?</summary>
+              <p>
+                If the nested account is missing, check the Page connection, the assets selected
+                during consent and <code>instagram_basic</code>. For <code>SCOPE</code>, check
+                <code>instagram_content_publish</code> in the
+                <a href="https://developers.facebook.com/tools/debug/accesstoken/">Access Token Debugger</a>.
+                A token issued before adding permissions needs fresh consent. If the app is in
+                development, use an account with an app role.
+              </p>
+              <p>
+                For <code>AUTH</code>, sign in again with a fresh token and the same Instagram alias.
+                Each alias stores its own credential. Updating a Facebook alias leaves the Instagram
+                copy unchanged. Use <code>cli-uploader accounts remove my-reels</code> to forget it locally.
+              </p>
+            </details>
+          </section>
+          <section id="reels">
+            <h2>Publish an Instagram Reel</h2>
+            <p>
+              Use an MP4 or MOV with H.264 or HEVC video, 3 seconds to 15 minutes long, up to
+              1 GB and 1920 pixels wide. A vertical 9:16 video works well. The preview checks
+              container headers and file size. Meta performs the final encoding and audio checks.
+            </p>
+            <h3>Preview offline</h3>
+            <pre><code>cli-uploader upload clip.mp4 -p instagram -a my-reels --description "Behind the scenes #studio" --visibility public --dry-run --json</code></pre>
+            <p>
+              Check the alias and caption. You can include hashtags in <code>--description</code>.
+              An optional <code>--title</code> goes above it, separated by a blank line.
+              Keep the combined caption within 2,200 characters. Add <code>--share-to-feed</code>
+              to also share to the feed. The default is Reels only. JSON metadata accepts
+              <code>title</code>, <code>description</code>, <code>visibility</code> and
+              <code>shareToFeed</code>.
+            </p>
+            <h3>Publish now</h3>
+            <p>
+              <strong>This posts publicly as soon as processing finishes.</strong> Reels require
+              public visibility. This command has no draft or scheduling mode.
+              Replace <code>HASH</code> with <code>data.video.sha256</code> from your preview.
+              Keep the same caption and feed settings.
+            </p>
+            <pre><code>cli-uploader upload clip.mp4 -p instagram -a my-reels --description "Behind the scenes #studio" --visibility public --expect-sha256 HASH --json</code></pre>
+            <p>
+              Use the returned <code>data.videoId</code> to look up the published Reel and its link.
+            </p>
+            <pre><code>cli-uploader status MEDIA_ID -a my-reels --json</code></pre>
+            <details>
+              <summary>Still processing or unsure whether the Reel went live?</summary>
+              <p>
+                If you get <code>INTERRUPTED</code>, repeat the identical upload command to continue
+                waiting on the same container. To check progress without publishing, use
+                <code>error.details.containerId</code> in the next command.
+              </p>
+              <pre><code>cli-uploader status CONTAINER_ID --container -a my-reels --json</code></pre>
+              <p>
+                <code>FINISHED</code> means the video is ready to publish.
+                <code>PUBLISHED</code> means it was posted. For <code>CONFLICT</code>, inspect
+                the profile and <code>cli-uploader history</code> before retrying or clearing anything.
+              </p>
+            </details>
+          </section>
+          <p>Need help with a stalled upload? <a href="../#recovery">Check upload history and recovery steps</a>.</p>
+        </article>
+      </div>
+    </main>
+    <footer>
+      <div class="wrap row">
+        <a class="brand" href="../"
+          ><img src="../logo.svg" width="24" height="24" alt="" />cli-uploader</a
+        ><a href="#top">Back to top ↑</a>
+      </div>
+    </footer>
+    <div class="sr" aria-live="polite" id="notice"></div>
+  </body>
+</html>
