@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy Policy | cli-uploader</title>
+    <meta name="description" content="How cli-uploader and CLI Uploader Drafts handle your account data, credentials, videos and local history." />
+    <link rel="canonical" href="https://anwar.bd/cli-uploader/privacy/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="cli-uploader" />
+    <meta property="og:title" content="Privacy Policy | cli-uploader" />
+    <meta property="og:description" content="How cli-uploader and CLI Uploader Drafts handle your account data, credentials, videos and local history." />
+    <meta property="og:url" content="https://anwar.bd/cli-uploader/privacy/" />
+    <meta property="og:image" content="https://anwar.bd/cli-uploader/privacy/preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="cli-uploader Privacy Policy" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Privacy Policy | cli-uploader" />
+    <meta name="twitter:description" content="How cli-uploader and CLI Uploader Drafts handle your account data, credentials, videos and local history." />
+    <meta name="twitter:image" content="https://anwar.bd/cli-uploader/privacy/preview.png" />
+    <meta name="twitter:image:alt" content="cli-uploader Privacy Policy" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "cli-uploader",
+      "item": "https://anwar.bd/cli-uploader/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Privacy Policy",
+      "item": "https://anwar.bd/cli-uploader/privacy/"
+    }
+  ]
+}
+    </script>
+    <link rel="icon" href="../logo.svg" />
+    <link rel="preload" href="../fonts/plex.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../fonts/manrope.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../style.css" />
+    <script defer src="../site.js"></script>
+  </head>
+  <body id="top">
+    <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" /></symbol>
+      <symbol id="copy" viewBox="0 0 24 24">
+        <rect x="8" y="8" width="12" height="13" rx="2" />
+        <path d="M4 16H3V3h13v1" />
+      </symbol>
+    </svg>
+    <header>
+      <div class="wrap row">
+        <a class="brand" href="../"
+          ><img src="../logo.svg" width="28" height="28" alt="" />cli-uploader</a
+        >
+        <nav aria-label="Main">
+          <a href="../#install">Install</a><a href="../#usage">Usage</a><a href="../#agents">Agent skill</a>
+        </nav>
+        <a class="source" href="https://github.com/anwarulislam/cli-uploader">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18" />
+          </svg>
+          GitHub
+        </a>
+      </div>
+    </header>
+    <main>
+      <div class="mast">
+        <div class="wrap guide-intro">
+          <div class="crumb"><a href="../">cli-uploader</a> / CLI Uploader Drafts</div>
+          <h1>Privacy Policy</h1>
+          <p>Last updated <time datetime="2026-12-21">December 21, 2026</time></p>
+        </div>
+      </div>
+      <div class="wrap docs">
+        <div class="jump">
+          <select aria-label="Jump to section">
+            <option disabled selected>Jump to section</option>
+          </select>
+        </div>
+        <aside aria-label="Page sections">
+          <strong>On this page</strong>
+          <a href="#overview">Where your data goes</a>
+          <a href="#tiktok">TikTok inbox drafts</a>
+          <a href="#platforms">YouTube, Facebook and Instagram</a>
+          <a href="#storage">What stays on your device</a>
+          <a href="#controls">Disconnecting and deleting data</a>
+          <a href="#contact">Website and privacy questions</a>
+        </aside>
+        <article>
+          <section id="overview">
+            <h2>Where your data goes</h2>
+            <p>This policy covers cli-uploader, its documentation site and the TikTok desktop integration named CLI Uploader Drafts. The command-line tool runs on your computer. It communicates directly with the platform you select. The project maintainer does not operate a relay for your videos or account credentials.</p>
+            <p>An offline preview reads local file information and computes a file fingerprint. It does not transfer your media. When you request an upload, the selected platform receives the file and the information needed to carry out your request.</p>
+          </section>
+          <section id="tiktok">
+            <h2>TikTok inbox drafts</h2>
+            <p>TikTok Login Kit opens in your browser. After you approve access, TikTok returns an authorization code to a temporary listener on your computer. The CLI exchanges that code with TikTok for tokens.</p>
+            <p><strong>user.info.basic</strong> lets the CLI read your display name and app-specific account identifier (Open ID). It uses these to show which account you connected and check that the destination has not changed.</p>
+            <p><strong>video.upload</strong> lets the CLI send your selected video to your TikTok inbox as a draft. The CLI uses the transfer identifier to check progress. Editing, audience selection and posting happen in TikTok. The integration does not request direct publishing access.</p>
+            <p>See the <a href="https://www.tiktok.com/legal/privacy-policy">TikTok Privacy Policy</a> for how TikTok handles data it receives.</p>
+          </section>
+          <section id="platforms">
+            <h2>YouTube, Facebook and Instagram</h2>
+            <p>The YouTube integration uses YouTube API Services to identify your channel, upload videos and thumbnails, and check status. Optional caption access lets you manage caption tracks. Google receives your selected media, metadata and settings. See the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.</p>
+            <p>Facebook and Instagram connections use Meta’s APIs to identify a Page or linked professional account and deliver the media and metadata you select. Manual sharing to a personal Facebook profile opens Facebook in your browser, where you choose what to attach and share. See the <a href="https://www.facebook.com/privacy/policy/">Meta Privacy Policy</a>.</p>
+          </section>
+          <section id="storage">
+            <h2>What stays on your device</h2>
+            <p>The CLI uses your operating system’s credential store for saved tokens and applicable client credentials. It can refresh tokens to maintain an authorized connection. Your original credential files remain where you put them.</p>
+            <p>The local database stores account aliases, platform names, identifiers and display names. Job records can include file fingerprints, titles, upload settings, timestamps, transfer sessions and platform IDs for progress checks, recovery and duplicate detection. The CLI does not save TikTok’s signed upload URL.</p>
+            <p>These records persist until you remove them. Command output may also contain file paths and account details. If you share output with an assistant or save it to a log, that service or file may retain a separate copy.</p>
+          </section>
+          <section id="controls">
+            <h2>Disconnecting and deleting data</h2>
+            <p>Run <code>cli-uploader accounts remove</code> followed by the local alias to remove that account and its saved credentials. This keeps upload history. Delete any original credential files you no longer need separately.</p>
+            <p>To clear all local history, first remove all connected aliases, finish pending transfers and close the CLI. Delete <code>state.sqlite</code> and its associated SQLite sidecar files from <code>~/.local/share/cli-uploader/</code> or your configured <code>CLI_UPLOADER_HOME</code>. This removes recovery and duplicate checks for all accounts.</p>
+            <p>Revoke platform access separately. In TikTok’s security settings, find the apps connected to your account, select CLI Uploader Drafts and remove its access. For YouTube, use <a href="https://security.google.com/settings/security/permissions">Google security settings</a>. For Meta, manage connected apps or business integrations in your account settings.</p>
+            <p>To remove content already transferred, use the platform’s own controls. Disconnecting the CLI does not delete drafts or posts on a platform.</p>
+          </section>
+          <section id="contact">
+            <h2>Website and privacy questions</h2>
+            <p>Cloudflare serves the documentation and downloads. It processes web request data such as IP address, requested URL and browser information to deliver and protect the site. The documentation code does not set advertising cookies. Linked sites and sign-in pages have their own privacy practices.</p>
+            <p><a href="https://www.linkedin.com/in/anwaarulislaam/">Contact Anwarul Islam</a> privately about privacy questions, complaints or data requests. Include only the information needed to explain the issue. Do not send credentials or private videos. Updates to this policy will appear here with a revised date.</p>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer>
+      <div class="wrap row">
+        <a class="brand" href="../"
+          ><img src="../logo.svg" width="24" height="24" alt="" />cli-uploader</a
+        >
+        <a href="../terms/">Terms of Service</a>
+        <a href="../privacy/">Privacy Policy</a>
+        <a href="#top">Back to top ↑</a>
+      </div>
+    </footer>
+    <div class="sr" aria-live="polite" id="notice"></div>
+  </body>
+</html>
