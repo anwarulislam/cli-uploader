@@ -103,12 +103,15 @@ func (s *store) get(name string) (account, error) {
 	var a account
 	e := s.QueryRow("SELECT name,channelId,title,captions,platform FROM accounts WHERE name=?", name).Scan(&a.Name, &a.Channel, &a.Title, &a.Captions, &a.Platform)
 	if errors.Is(e, sql.ErrNoRows) {
-		return a, fail("ACCOUNT", "No account for this alias. Run auth youtube, auth facebook or auth instagram first.")
+		return a, fail("ACCOUNT", "No account for this alias. Run auth youtube, auth facebook, auth instagram or auth tiktok first.")
 	}
 	return a, e
 }
 func (s *store) history() ([]map[string]any, error) {
-	rows, e := s.Query(`SELECT account,title,key,videoId,updated,CASE WHEN videoId IS NOT NULL THEN 'uploaded' WHEN session IS NOT NULL THEN 'pending' ELSE 'not_started' END FROM jobs ORDER BY updated DESC LIMIT 100`)
+	rows, e := s.Query(`SELECT account,title,key,
+        CASE WHEN key LIKE 'tiktok/%' THEN COALESCE(videoId,session) ELSE videoId END,updated,
+        CASE WHEN videoId IS NOT NULL THEN 'uploaded' WHEN session IS NOT NULL THEN 'pending' ELSE 'not_started' END
+        FROM jobs ORDER BY updated DESC LIMIT 100`)
 	if e != nil {
 		return nil, e
 	}
@@ -120,7 +123,13 @@ func (s *store) history() ([]map[string]any, error) {
 		if e = rows.Scan(&a, &t, &k, &id, &u, &phase); e != nil {
 			return nil, e
 		}
-		out = append(out, map[string]any{"platform": strings.SplitN(k, "/", 2)[0], "account": a, "title": t, "fingerprint": k, "videoId": id, "updated": u, "state": phase})
+		row := object{"platform": strings.SplitN(k, "/", 2)[0], "account": a, "title": t, "fingerprint": k, "updated": u, "state": phase}
+		if row["platform"] == "tiktok" {
+			row["publishId"] = id
+		} else {
+			row["videoId"] = id
+		}
+		out = append(out, row)
 	}
 	return out, rows.Err()
 }
@@ -161,6 +170,9 @@ func (s *store) acquire(p plan, channel string) (*job, error) {
 		return nil, e
 	}
 	if id.Valid {
+		if p.Platform == "tiktok" {
+			return nil, &problem{"DUPLICATE", "Already sent to TikTok. Check status and the TikTok inbox before posting.", object{"publishId": id.String}}
+		}
 		if p.Platform == "instagram" {
 			return nil, &problem{"DUPLICATE", "Already published to this Instagram account. Use status with the media ID for the permalink.", object{"videoId": id.String}}
 		}

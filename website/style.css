@@ -856,8 +856,8 @@ footer .brand {
 
 .guide-links {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4%;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
   border-bottom: 1px solid var(--border);
   padding-block: 28px;
 }
@@ -895,6 +895,11 @@ footer .brand {
   color: var(--muted);
   font-size: 17px;
   margin-block: 18px;
+}
+@media (max-width: 1024px) {
+  .guide-links {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 @media (max-width: 700px) {
   .guide-links {

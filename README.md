@@ -1,8 +1,8 @@
 # cli-uploader
 
-A standalone Go CLI for publishing videos to YouTube, Facebook Pages and Instagram Reels. Scheduling is available on YouTube and Facebook Pages. It can resume transfers, prepare personal Facebook profile posts for manual sharing, and return structured results for an AI agent. YouTube also supports thumbnail updates and separate caption tracks. The renderer can be Hyperframes or any tool that exports a supported video file.
+A standalone Go CLI for publishing videos to YouTube, Facebook Pages and Instagram Reels, and sending drafts to TikTok. Scheduling is available on YouTube and Facebook Pages. It can resume transfers, prepare personal Facebook profile posts for manual sharing, and return structured results for an AI agent. YouTube also supports thumbnail updates and separate caption tracks. The renderer can be Hyperframes or any tool that exports a supported video file.
 
-[Website](https://anwar.bd/cli-uploader/) · [Downloads](https://github.com/anwarulislam/cli-uploader/releases/latest) · [YouTube setup](https://anwar.bd/cli-uploader/youtube/) · [Instagram setup](https://anwar.bd/cli-uploader/instagram-reels/) · [Facebook setup](https://anwar.bd/cli-uploader/facebook-pages/) · [Agent skill](https://anwar.bd/cli-uploader/#agents)
+[Website](https://anwar.bd/cli-uploader/) · [Downloads](https://github.com/anwarulislam/cli-uploader/releases/latest) · [YouTube setup](https://anwar.bd/cli-uploader/youtube/) · [Instagram setup](https://anwar.bd/cli-uploader/instagram-reels/) · [Facebook setup](https://anwar.bd/cli-uploader/facebook-pages/) · [TikTok setup](https://anwar.bd/cli-uploader/tiktok/) · [Agent skill](https://anwar.bd/cli-uploader/#agents)
 
 ## Install
 
@@ -58,7 +58,7 @@ Replace `video.mp4` with your local video. The preview reads container metadata 
 
 ## Agent skill
 
-Install the CLI and connect a [YouTube channel](#connect-a-youtube-channel), [Facebook Page](#facebook-pages) or [Instagram account](#instagram-reels). Choose one installer below. Both use the embedded files and work offline.
+Install the CLI and connect a [YouTube channel](#connect-a-youtube-channel), [Facebook Page](#facebook-pages), [Instagram account](#instagram-reels) or [TikTok account](#tiktok-drafts). Choose one installer below. Both use the embedded files and work offline.
 
 ```sh
 cli-uploader skill install                  # Codex
@@ -85,6 +85,29 @@ cli-uploader doctor --account cartoons --online --json
 The default alias is `default`. Each account has a fixed channel ID. Choose a different alias for another channel. The CLI uses [desktop OAuth with PKCE](https://developers.google.com/identity/protocols/oauth2/native-app) and a short-lived callback on 127.0.0.1. It requests `youtube.upload` and `youtube.readonly`. Optional [caption uploads](https://developers.google.com/youtube/v3/docs/captions/insert) also require `youtube.force-ssl`, a broader permission. Reauthorize with `--captions` to add that capability.
 
 The desktop client credentials and refresh token are saved with the OS credential store. Sign-in needs a local browser and macOS Keychain, Windows Credential Manager or an unlocked Linux Secret Service session. Headless systems without a credential store can still preview offline. The original JSON stays where you downloaded it. `accounts remove cartoons` forgets the local credentials and alias and keeps upload history. To revoke the Google grant, use your Google Account's connected apps settings.
+
+## TikTok drafts
+
+Send a local video to your TikTok inbox and finish posting on your phone. See the [TikTok setup guide](https://anwar.bd/cli-uploader/tiktok/). Direct publishing and scheduling are unavailable.
+
+1. In [TikTok for Developers](https://developers.tiktok.com/apps/), configure your own Desktop app with Login Kit and the Content Posting API. Register `http://127.0.0.1:*/callback/` including the final slash. Request `user.info.basic` and `video.upload`. Production use requires TikTok approval.
+2. Save `{"client_key":"YOUR_CLIENT_KEY","client_secret":"YOUR_CLIENT_SECRET"}` in a private file named `tiktok-client.json` in your home directory, substituting your own values. Keep this file outside repositories and chat. Only use this with your own app on a trusted computer.
+3. Complete sign-in in your browser. The CLI uses PKCE, verifies TikTok's app-specific account ID and stores the credentials and rotating tokens in the OS credential store. Check the alias and display name before sending a file.
+
+```sh
+cli-uploader auth tiktok -a clips --client-secrets "$HOME/tiktok-client.json"
+cli-uploader doctor -a clips --online --json
+cli-uploader upload clip.mp4 -p tiktok -a clips --dry-run --json
+```
+
+Preview works offline without signing in. Use MP4, MOV or WebM with H.264, HEVC, VP8 or VP9, 360–4096 pixels per side, up to 4 GB and 10 minutes. Check the [frame rate and other TikTok requirements](https://developers.tiktok.com/docs/en/content-posting-api-media-requirements) separately. To send a draft, replace `HASH` with `data.video.sha256`. Use the returned `data.publishId` for `PUBLISH_ID`.
+
+```sh
+cli-uploader upload clip.mp4 -p tiktok -a clips --expect-sha256 HASH --json
+cli-uploader status PUBLISH_ID -a clips --json
+```
+
+Omit `--json` for progress on stderr. The CLI transfers the video only. Omit metadata, title, description and schedule flags. `UPLOADED` confirms transfer. `SEND_TO_USER_INBOX` means you can open the notification in TikTok, add a caption and choose an audience. Only `PUBLISH_COMPLETE` confirms posting. Check `failReason` for `FAILED`. Use `history` to recover a publish ID after interruption. Upload URLs are never persisted and interrupted TikTok transfers cannot resume. Check the inbox and status before clearing a failed job.
 
 ## Instagram Reels
 
@@ -192,14 +215,14 @@ The platform, destination account ID and file hash identify a job. Local SQLite 
 | Result | Action |
 | --- | --- |
 | INTERRUPTED | Repeat the same command. YouTube reports the accepted byte range. Facebook resumes from the last saved chunk boundary. |
-| DUPLICATE | Read the existing video ID and URL. Renaming a file does not create a new upload. |
+| DUPLICATE | Read the existing video ID and URL or TikTok publish ID. Renaming a file does not create a new upload. |
 | BUSY | Let the active process finish. A subsequent invocation can recover after a crashed process. |
 | PARTIAL | Check the returned ID before retrying. For YouTube, check Studio for the caption track. If missing, use `cli-uploader captions VIDEO_ID_HERE english.srt --language en --account cartoons`. |
-| EXPIRED or CONFLICT | Check YouTube Studio, Meta Business Suite or Instagram first. Only if the video is absent, use `history` and `clear-pending FINGERPRINT --checked-studio` before starting again. Completed jobs cannot be cleared by this command. |
+| EXPIRED or CONFLICT | Check YouTube Studio, Meta Business Suite, Instagram or the TikTok inbox first. Only if the video is absent, use `history` and `clear-pending FINGERPRINT --checked-studio` before starting again. Completed jobs cannot be cleared by this command. |
 
 ## Development
 
-The CLI uses Cobra. `plan.go` and `internal/media` validate inputs. `auth.go` manages Google OAuth and the credential store. `state.go` owns SQLite history and OS file locks. `youtube.go` implements YouTube publication. `facebook.go` handles Page tokens, uploads and manual profile sharing. `instagram.go` handles linked accounts and Reels. Keep future providers' authentication and media rules separate.
+The CLI uses Cobra. `plan.go` and `internal/media` validate inputs. `auth.go` manages Google OAuth and the credential store. `state.go` owns SQLite history and OS file locks. `youtube.go` implements YouTube publication. `facebook.go` handles Page tokens, uploads and manual profile sharing. `instagram.go` handles linked accounts and Reels. `tiktok_auth.go` and `tiktok.go` handle desktop OAuth and TikTok draft delivery. Keep future providers' authentication and media rules separate.
 
 Run `go test ./...` and `go vet ./...`. Tests use tiny video fixtures, temporary databases, mock credentials and local HTTP servers. They require no live account.
 
@@ -213,7 +236,7 @@ Serve the contents of `website/` under `/cli-uploader/` after generating the dow
 
 ### Refresh social previews
 
-After changing the homepage or guide headings, regenerate the four 1200 × 630 cards from the local pages. Set `CHROME_PATH` to your Chrome executable and run these commands from the repository root with Node.js and npm installed.
+After changing the homepage or guide headings, regenerate the five 1200 × 630 cards from the local pages. Set `CHROME_PATH` to your Chrome executable and run these commands from the repository root with Node.js and npm installed.
 
 ```sh
 npm install --prefix dist/cards playwright-core@1.66.1

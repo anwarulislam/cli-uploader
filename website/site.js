@@ -4,6 +4,7 @@ const all = (s) => document.querySelectorAll(s);
 // Existing releases, skills and bookmarks point to the original single-page guide.
 if ($("#install")) {
   const guides = {
+    tiktok: ["tiktok"],
     youtube: ["auth", "upload", "metadata", "thumbnails"],
     "facebook-pages": ["facebook", "facebook-upload", "facebook-profile"],
     "instagram-reels": ["instagram", "instagram-existing", "reels"],
@@ -192,7 +193,7 @@ if ($("#full-output")) {
     },
     doctor: {
       command: "cli-uploader doctor",
-      result: { account: null, media: "built-in", ready: false, verified: false, version: "0.6.0" },
+      result: { account: null, media: "built-in", ready: false, verified: false, version: "0.7.0" },
     },
   };
 

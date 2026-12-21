@@ -3,23 +3,23 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Upload to YouTube, Facebook and Instagram | cli-uploader</title>
-    <meta name="description" content="Upload videos to YouTube, Facebook Pages and Instagram Reels from your terminal. Download for macOS, Linux or Windows." />
+    <title>cli-uploader | YouTube, Facebook, Instagram and TikTok</title>
+    <meta name="description" content="Upload videos to YouTube, Facebook Pages and Instagram Reels or send TikTok drafts from your terminal. Download now." />
     <link rel="canonical" href="https://anwar.bd/cli-uploader/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="cli-uploader" />
-    <meta property="og:title" content="Upload to YouTube, Facebook and Instagram | cli-uploader" />
-    <meta property="og:description" content="Upload videos to YouTube, Facebook Pages and Instagram Reels from your terminal. Download for macOS, Linux or Windows." />
+    <meta property="og:title" content="cli-uploader | YouTube, Facebook, Instagram and TikTok" />
+    <meta property="og:description" content="Upload videos to YouTube, Facebook Pages and Instagram Reels or send TikTok drafts from your terminal. Download now." />
     <meta property="og:url" content="https://anwar.bd/cli-uploader/" />
-    <meta property="og:image" content="https://anwar.bd/cli-uploader/preview.png?v=2" />
+    <meta property="og:image" content="https://anwar.bd/cli-uploader/preview.png?v=3" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Download cli-uploader to publish videos to YouTube, Facebook Pages and Instagram Reels from your terminal." />
+    <meta property="og:image:alt" content="Download cli-uploader for YouTube, Facebook Pages, Instagram Reels and TikTok drafts." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Upload to YouTube, Facebook and Instagram | cli-uploader" />
-    <meta name="twitter:description" content="Upload videos to YouTube, Facebook Pages and Instagram Reels from your terminal. Download for macOS, Linux or Windows." />
-    <meta name="twitter:image" content="https://anwar.bd/cli-uploader/preview.png?v=2" />
-    <meta name="twitter:image:alt" content="Download cli-uploader to publish videos to YouTube, Facebook Pages and Instagram Reels from your terminal." />
+    <meta name="twitter:title" content="cli-uploader | YouTube, Facebook, Instagram and TikTok" />
+    <meta name="twitter:description" content="Upload videos to YouTube, Facebook Pages and Instagram Reels or send TikTok drafts from your terminal. Download now." />
+    <meta name="twitter:image" content="https://anwar.bd/cli-uploader/preview.png?v=3" />
+    <meta name="twitter:image:alt" content="Download cli-uploader for YouTube, Facebook Pages, Instagram Reels and TikTok drafts." />
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -27,7 +27,7 @@
   "@id": "https://anwar.bd/cli-uploader/#source",
   "name": "cli-uploader",
   "url": "https://anwar.bd/cli-uploader/",
-  "description": "Upload videos to YouTube, Facebook Pages and Instagram Reels from your terminal. Download for macOS, Linux or Windows.",
+  "description": "Upload videos to YouTube, Facebook Pages and Instagram Reels or send TikTok drafts from your terminal. Download now.",
   "codeRepository": "https://github.com/anwarulislam/cli-uploader",
   "programmingLanguage": "Go",
   "runtimePlatform": [
@@ -61,7 +61,7 @@
         <a class="brand" href="#top"
           ><img src="./logo.svg" width="28" height="28" alt="" />cli-uploader</a
         >
-        <span class="version">v0.6.0</span>
+        <span class="version">v0.7.0</span>
         <nav aria-label="Main">
           <a href="#install">Install</a><a href="#usage">Usage</a><a href="#agents">Agent skill</a>
         </nav>
@@ -78,7 +78,7 @@
         <div class="wrap hero">
           <div class="intro">
             <h1>cli-uploader<span class="cursor" aria-hidden="true"></span></h1>
-            <p>Publish videos to YouTube, Facebook Pages and Instagram Reels from your terminal.</p>
+            <p>Upload to YouTube, Facebook Pages and Instagram Reels or send TikTok drafts from your terminal.</p>
             <p class="sub">
               One Go binary with resumable uploads, offline previews, and JSON output for scripts and AI
               agents.
@@ -148,6 +148,7 @@
         <a href="./youtube/"><strong>YouTube and Shorts ↗</strong>Schedule uploads, add captions and set thumbnails.</a>
         <a href="./facebook-pages/"><strong>Facebook Pages ↗</strong>Get a Page token and upload a draft or public video.</a>
         <a href="./instagram-reels/"><strong>Instagram Reels ↗</strong>Publish a local video with a caption and hashtags.</a>
+        <a href="./tiktok/"><strong>TikTok drafts ↗</strong>Send a video to your inbox and finish posting in TikTok.</a>
       </div>
       <div class="wrap docs">
         <div class="jump">
@@ -166,6 +167,7 @@
           <a href="./youtube/">YouTube</a>
           <a href="./facebook-pages/">Facebook Pages</a>
           <a href="./instagram-reels/">Instagram Reels</a>
+          <a href="./tiktok/">TikTok drafts</a>
         </aside>
         <article>
           <section id="install">
@@ -191,7 +193,7 @@ scoop install anwarulislam/cli-uploader</code></pre>
             <h3>Upgrade an existing installation</h3>
             <p>
               If you see <code>unknown flag: --page-id</code>, check <code>cli-uploader --version</code>.
-              Facebook Pages need v0.5.0 or later and Instagram needs v0.6.0 or later.
+              Facebook Pages need v0.5.0, Instagram needs v0.6.0 and TikTok needs v0.7.0 or later.
               Run <code>brew update &amp;&amp; brew upgrade cli-uploader</code> or
               <code>scoop update cli-uploader</code>. For a manual install, replace the binary below.
               If an older version still runs, check <code>type -a cli-uploader</code> or
@@ -249,7 +251,7 @@ cli-uploader --version</code></pre>
                 Use <code>shasum -a 256 FILE.tar.gz</code> on macOS,
                 <code>sha256sum FILE.tar.gz</code> on Linux or <code>Get-FileHash FILE.zip</code> in
                 PowerShell. Builds are unsigned. If required by your device, review and build the
-                <a href="https://github.com/anwarulislam/cli-uploader/archive/refs/tags/v0.6.0.tar.gz"
+                <a href="https://github.com/anwarulislam/cli-uploader/archive/refs/tags/v0.7.0.tar.gz"
                   >source</a
                 >
                 locally with Go 1.26 or newer. In the extracted project folder run
@@ -272,7 +274,7 @@ cli-uploader --version</code></pre>
             </p>
             <p>
               Next, connect <a href="./youtube/#auth">YouTube</a>, a
-              <a href="./facebook-pages/#facebook">Facebook Page</a> or <a href="./instagram-reels/#instagram">Instagram</a>.
+              <a href="./facebook-pages/#facebook">Facebook Page</a>, <a href="./instagram-reels/#instagram">Instagram</a> or <a href="./tiktok/#tiktok">TikTok</a>.
               For a personal Facebook profile,
               <a href="./facebook-pages/#facebook-profile">skip sign-in</a>.
             </p>
@@ -281,7 +283,7 @@ cli-uploader --version</code></pre>
             <h2>AI agent skill</h2>
             <p>
               Install the CLI and connect <a href="./youtube/#auth">YouTube</a>, a
-              <a href="./facebook-pages/#facebook">Facebook Page</a> or <a href="./instagram-reels/#instagram">Instagram</a>.
+              <a href="./facebook-pages/#facebook">Facebook Page</a>, <a href="./instagram-reels/#instagram">Instagram</a> or <a href="./tiktok/#tiktok">TikTok</a>.
               Then choose your agent.
               The built-in installer works offline.
             </p>
@@ -344,6 +346,8 @@ cli-uploader --version</code></pre>
               <dd>Connect a Facebook Page. Use <code>-</code> to read a token from stdin.</dd>
               <dt>auth instagram --page-id ID --token-file FILE</dt>
               <dd>Connect a professional account. You can also use <code>--facebook-account ALIAS</code> on its own.</dd>
+              <dt>auth tiktok --client-secrets FILE</dt>
+              <dd>Connect a <a href="./tiktok/#tiktok">TikTok desktop app</a> to send drafts.</dd>
               <dt>accounts list</dt>
               <dd>List platforms, account IDs and aliases offline.</dd>
               <dt>accounts remove ALIAS</dt>
@@ -354,9 +358,9 @@ cli-uploader --version</code></pre>
               <dt>doctor [--online]</dt>
               <dd>Show local readiness or verify the connected account.</dd>
               <dt>upload FILE</dt>
-              <dd>Upload to YouTube, Facebook Pages or Instagram Reels, or prepare a Facebook profile post.</dd>
+              <dd>Upload to YouTube, Facebook Pages or Instagram Reels, send a TikTok draft or prepare a Facebook profile post.</dd>
               <dt>status VIDEO_ID</dt>
-              <dd>Check a video. Add <code>--container</code> to check an Instagram container.</dd>
+              <dd>Check a video or a TikTok publish ID. Add <code>--container</code> to check an Instagram container.</dd>
               <dt>thumbnail VIDEO_ID [IMAGE]</dt>
               <dd>
                 Read existing thumbnail URLs or set a PNG or JPEG. Use <code>--dry-run</code> with an
@@ -399,7 +403,7 @@ cli-uploader --version</code></pre>
             <details open>
               <summary>Interrupted or busy transfer</summary>
               <p>
-                Let any active upload finish. After interruption, repeat the identical command. The CLI
+                Let any active upload finish. For TikTok, <a href="./tiktok/#status">check the publish ID</a> before retrying. For YouTube and Facebook Pages, repeat the identical command after interruption. The CLI
                 asks YouTube for the next byte or resumes a Page upload at the saved chunk boundary. The same file on the same
                 channel or Page is tracked by hash.
               </p>

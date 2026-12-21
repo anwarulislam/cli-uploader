@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Upload TikTok drafts via CLI | cli-uploader</title>
+    <meta name="description" content="Upload a video from your terminal to your TikTok inbox. Check the draft, add a caption and publish in the TikTok app." />
+    <link rel="canonical" href="https://anwar.bd/cli-uploader/tiktok/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="cli-uploader" />
+    <meta property="og:title" content="Upload TikTok drafts via CLI | cli-uploader" />
+    <meta property="og:description" content="Upload a video from your terminal to your TikTok inbox. Check the draft, add a caption and publish in the TikTok app." />
+    <meta property="og:url" content="https://anwar.bd/cli-uploader/tiktok/" />
+    <meta property="og:image" content="https://anwar.bd/cli-uploader/tiktok/preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Get started with cli-uploader to upload TikTok drafts from the command line." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Upload TikTok drafts via CLI | cli-uploader" />
+    <meta name="twitter:description" content="Upload a video from your terminal to your TikTok inbox. Check the draft, add a caption and publish in the TikTok app." />
+    <meta name="twitter:image" content="https://anwar.bd/cli-uploader/tiktok/preview.png" />
+    <meta name="twitter:image:alt" content="Get started with cli-uploader to upload TikTok drafts from the command line." />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "cli-uploader",
+      "item": "https://anwar.bd/cli-uploader/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "TikTok drafts",
+      "item": "https://anwar.bd/cli-uploader/tiktok/"
+    }
+  ]
+}
+    </script>
+    <link rel="icon" href="../logo.svg" />
+    <link rel="preload" href="../fonts/plex.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../fonts/manrope.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../style.css" />
+    <script defer src="../site.js"></script>
+  </head>
+  <body id="top">
+    <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" /></symbol>
+      <symbol id="copy" viewBox="0 0 24 24">
+        <rect x="8" y="8" width="12" height="13" rx="2" />
+        <path d="M4 16H3V3h13v1" />
+      </symbol>
+    </svg>
+    <header>
+      <div class="wrap row">
+        <a class="brand" href="../"
+          ><img src="../logo.svg" width="28" height="28" alt="" />cli-uploader</a
+        >
+        <nav aria-label="Main">
+          <a href="../#install">Install</a><a href="../#usage">Usage</a><a href="../#agents">Agent skill</a>
+        </nav>
+        <a class="source" href="https://github.com/anwarulislam/cli-uploader">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18" />
+          </svg>
+          GitHub
+        </a>
+      </div>
+    </header>
+    <main>
+      <div class="mast">
+        <div class="wrap guide-intro">
+          <div class="crumb"><a href="../">cli-uploader</a> / TikTok drafts</div>
+          <h1>Upload TikTok drafts from the command line</h1>
+          <p>Send a local video to your TikTok inbox. Open the notification on your phone to edit the video, add a caption, choose an audience and post.</p>
+          <a href="../#install">Install cli-uploader</a>
+        </div>
+      </div>
+      <div class="wrap docs">
+        <div class="jump">
+          <select aria-label="Jump to documentation section">
+            <option disabled selected>Jump to section</option>
+          </select>
+        </div>
+        <aside aria-label="Documentation sections">
+          <strong>On this page</strong>
+          <a href="#preview">Check your video</a>
+          <a href="#tiktok">Connect TikTok</a>
+          <a href="#upload">Send a draft</a>
+          <a href="#status">Check delivery</a>
+          <strong>Upload guides</strong>
+          <a href="../youtube/">YouTube</a>
+          <a href="../facebook-pages/">Facebook Pages</a>
+          <a href="../instagram-reels/">Instagram Reels</a>
+          <strong>Resources</strong>
+          <a href="../#install">Installation</a>
+          <a href="../#reference">Command reference</a>
+          <a href="../#recovery">Troubleshooting</a>
+        </aside>
+        <article>
+          <section id="preview">
+            <h2>Check your video offline</h2>
+            <p>Use <a href="../#install">cli-uploader v0.7.0 or later</a>. You can test a file before connecting an account. Replace <code>clip.mp4</code> with your video.</p>
+            <pre><code>cli-uploader upload clip.mp4 -p tiktok -a clips --dry-run --json</code></pre>
+            <p>Check the path, dimensions, duration and SHA-256 hash. The preview sends nothing. Keep the value of <code>data.video.sha256</code> to verify the file before uploading.</p>
+            <details>
+              <summary>Which videos can I send?</summary>
+              <p>Use MP4, MOV or WebM with H.264, HEVC, VP8 or VP9. Each side must be 360–4096 pixels. Keep the video within 10 minutes and 4 GB. TikTok requires 23–60 fps. The CLI reads track headers and does not verify frame rate. Your account may have a shorter posting limit.</p>
+              <p><a href="https://developers.tiktok.com/docs/en/content-posting-api-media-requirements">TikTok video requirements</a></p>
+            </details>
+          </section>
+          <section id="tiktok">
+            <h2>Connect TikTok</h2>
+            <p>Use your own developer app. The CLI obtains and refreshes your access token through a browser sign-in. You do not need to paste an access token into the terminal.</p>
+            <h3>1. Configure the desktop app</h3>
+            <ol>
+              <li>Sign in to <a href="https://developers.tiktok.com/apps/">TikTok for Developers</a>. Create or select your app and enable the Desktop platform.</li>
+              <li>Add <a href="https://developers.tiktok.com/docs/en/login-kit-desktop">Login Kit</a>. Register the exact desktop redirect URI below, including the wildcard port and the final slash. It lets your browser return to a temporary listener on your computer.</li>
+            </ol>
+            <pre><code>http://127.0.0.1:*/callback/</code></pre>
+            <p>Add the <a href="https://developers.tiktok.com/docs/en/content-posting-api-get-started-upload-content">Content Posting API</a> for uploads. Request <code>user.info.basic</code> to verify the account and <code>video.upload</code> to send drafts. Complete TikTok’s app review for production access. Direct Post and <code>video.publish</code> are unnecessary.</p>
+            <h3>2. Save your client credentials</h3>
+            <p>Find the client key and client secret in your app’s credentials. Create a private file named <code>tiktok-client.json</code> in your home directory. Replace both example values in a text editor. Keep the file out of repositories, chat and shared folders. Never distribute your app secret with the CLI.</p>
+            <pre><code>{
+  "client_key": "YOUR_CLIENT_KEY",
+  "client_secret": "YOUR_CLIENT_SECRET"
+}</code></pre>
+            <p>On macOS or Linux, restrict the file to your user.</p>
+            <pre><code>chmod 600 "$HOME/tiktok-client.json"</code></pre>
+            <h3>3. Sign in and verify the account</h3>
+            <p>Run this on a computer with a browser and an unlocked OS credential store. The alias <code>clips</code> is a local name. Use a different alias for each account.</p>
+            <pre><code>cli-uploader auth tiktok -a clips --client-secrets "$HOME/tiktok-client.json"</code></pre>
+            <p>Choose the correct TikTok account in the browser and grant both permissions within three minutes. The OS credential store holds the app credentials and tokens. The CLI refreshes access when needed. If the refresh token expires, run the sign-in command again.</p>
+            <pre><code>cli-uploader doctor -a clips --online --json</code></pre>
+            <p>Check the display name, <code>platform</code> and <code>channelId</code> before sending a video. The ID is TikTok’s identifier for this account in your app.</p>
+          </section>
+          <section id="upload">
+            <h2>Send a draft to your inbox</h2>
+            <p>Replace <code>HASH</code> with the hash from the preview. This command transfers the file to TikTok. Only you can complete the post in the app.</p>
+            <pre><code>cli-uploader upload clip.mp4 -p tiktok -a clips --expect-sha256 HASH --json</code></pre>
+            <p>Save <code>data.publishId</code>. Open your TikTok inbox and tap the notification when it arrives. Finish editing and choose who can see the post. The draft API accepts the video only. Omit titles, descriptions, metadata files, scheduling and public visibility flags.</p>
+            <p>For transfer progress in the terminal, omit <code>--json</code>. Complete the transfer within an hour. TikTok limits unposted uploads to five in a 24-hour window.</p>
+          </section>
+          <section id="status">
+            <h2>Check delivery and publication</h2>
+            <p>Replace <code>PUBLISH_ID</code> with the complete value from upload or history.</p>
+            <pre><code>cli-uploader status PUBLISH_ID -a clips --json</code></pre>
+            <dl>
+              <dt>UPLOADED</dt><dd>The transfer finished. TikTok may still be processing the file.</dd>
+              <dt>PROCESSING_UPLOAD</dt><dd>TikTok is receiving the file. Check again later.</dd>
+              <dt>SEND_TO_USER_INBOX</dt><dd>The notification is ready. Open it in TikTok to continue.</dd>
+              <dt>PUBLISH_COMPLETE</dt><dd>You finished posting in TikTok. Public IDs may appear after moderation.</dd>
+              <dt>FAILED</dt><dd>Check <code>failReason</code>, your account and the original video before trying again.</dd>
+            </dl>
+            <details>
+              <summary>Transfer interrupted or duplicate detected?</summary>
+              <p>Run <code>cli-uploader history --json</code> to recover the publish ID. Check <a href="https://developers.tiktok.com/docs/en/content-posting-api-reference-get-video-status">TikTok status</a>, the inbox and your profile before sending another copy. The signed upload URL is not saved, so interrupted transfers cannot resume. Only after verifying a failed or expired transfer is absent should you <a href="../#recovery">clear the pending job</a>.</p>
+            </details>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer>
+      <div class="wrap row">
+        <a class="brand" href="../"
+          ><img src="../logo.svg" width="24" height="24" alt="" />cli-uploader</a
+        ><a href="#top">Back to top ↑</a>
+      </div>
+    </footer>
+    <div class="sr" aria-live="polite" id="notice"></div>
+  </body>
+</html>

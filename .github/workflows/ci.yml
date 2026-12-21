@@ -29,3 +29,4 @@ jobs:
       - run: go test ./...
       - run: go run . upload internal/media/testdata/test.mp4 --title "CI preview" --dry-run --json
       - run: go run . upload internal/media/testdata/reel.mp4 -p instagram --description "CI preview" --dry-run --json
+      - run: go run . upload internal/media/testdata/tiktok.mp4 -p tiktok --dry-run --json

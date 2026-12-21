@@ -54,17 +54,17 @@ func browser(url string) error {
 	go cmd.Wait()
 	return nil
 }
-func consent(ctx context.Context, cfg *oauth2.Config, launch func(string) error) (*oauth2.Token, error) {
+func browserCode(ctx context.Context, provider, path string, launch func(string, string) error) (string, error) {
 	listener, e := net.Listen("tcp4", "127.0.0.1:0")
 	if e != nil {
-		return nil, e
+		return "", e
 	}
-	cfg.RedirectURL = "http://" + listener.Addr().String() + "/callback"
-	state, verifier := rand.Text(), oauth2.GenerateVerifier()
+	redirect := "http://" + listener.Addr().String() + path
+	state := rand.Text()
 	code := make(chan string, 1)
 	server := http.Server{ReadHeaderTimeout: 5 * time.Second, Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		q := r.URL.Query()
-		if r.Method != "GET" || r.URL.Path != "/callback" || q.Get("state") != state {
+		if r.Method != "GET" || r.URL.Path != path || q.Get("state") != state {
 			http.Error(w, "Invalid callback", 400)
 			return
 		}
@@ -77,29 +77,40 @@ func consent(ctx context.Context, cfg *oauth2.Config, launch func(string) error)
 	})}
 	go server.Serve(listener)
 	defer server.Close()
-	url := cfg.AuthCodeURL(state, oauth2.AccessTypeOffline, oauth2.SetAuthURLParam("prompt", "consent"), oauth2.S256ChallengeOption(verifier))
-	if e = launch(url); e != nil {
-		return nil, e
+	if e = launch(redirect, state); e != nil {
+		return "", e
 	}
 	select {
 	case value := <-code:
 		if value == "" {
-			return nil, fail("DENIED", "Google sign-in was cancelled")
+			return "", fail("DENIED", provider+" sign-in was cancelled")
 		}
-		tok, e := cfg.Exchange(ctx, value, oauth2.VerifierOption(verifier))
-		if e != nil {
-			return nil, fail("AUTH", "Token exchange failed. Check the Desktop OAuth client.")
-		}
-		scopes, _ := tok.Extra("scope").(string)
-		for _, s := range cfg.Scopes {
-			if !slices.Contains(strings.Fields(scopes), s) || tok.RefreshToken == "" {
-				return nil, fail("SCOPE", "Allow all requested scopes and offline access")
-			}
-		}
-		return tok, nil
+		return value, nil
 	case <-ctx.Done():
-		return nil, fail("TIMEOUT", "Google sign-in timed out")
+		return "", fail("TIMEOUT", provider+" sign-in timed out")
 	}
+}
+
+func consent(ctx context.Context, cfg *oauth2.Config, launch func(string) error) (*oauth2.Token, error) {
+	verifier := oauth2.GenerateVerifier()
+	value, e := browserCode(ctx, "Google", "/callback", func(redirect, state string) error {
+		cfg.RedirectURL = redirect
+		return launch(cfg.AuthCodeURL(state, oauth2.AccessTypeOffline, oauth2.SetAuthURLParam("prompt", "consent"), oauth2.S256ChallengeOption(verifier)))
+	})
+	if e != nil {
+		return nil, e
+	}
+	tok, e := cfg.Exchange(ctx, value, oauth2.VerifierOption(verifier))
+	if e != nil {
+		return nil, fail("AUTH", "Token exchange failed. Check the Desktop OAuth client.")
+	}
+	scopes, _ := tok.Extra("scope").(string)
+	for _, s := range cfg.Scopes {
+		if !slices.Contains(strings.Fields(scopes), s) || tok.RefreshToken == "" {
+			return nil, fail("SCOPE", "Allow all requested scopes and offline access")
+		}
+	}
+	return tok, nil
 }
 func client(ctx context.Context, cfg oauth2.Config, tok *oauth2.Token) *http.Client {
 	ctx = context.WithValue(ctx, oauth2.HTTPClient, &http.Client{Timeout: 30 * time.Second})
@@ -175,7 +186,7 @@ func (s *store) login(name, path string, captions bool) (any, error) {
 }
 
 func (a account) service() string {
-	if a.Platform == "facebook" || a.Platform == "instagram" {
+	if a.Platform == "facebook" || a.Platform == "instagram" || a.Platform == "tiktok" {
 		return "cli-uploader." + a.Platform
 	}
 	return service

@@ -8,6 +8,7 @@ const { strict: assert } = require("node:assert");
 const site = join(__dirname, "../website");
 const examples = {
   "": 'clip.mp4 --title "Release notes" --dry-run',
+  tiktok: "clip.mp4 --platform tiktok --dry-run",
   youtube: 'clip.mp4 --title "My first Short" --dry-run',
   "facebook-pages": 'clip.mp4 -p facebook --title "Demo" --dry-run',
   "instagram-reels": "reel.mp4 --platform instagram --dry-run",
@@ -42,7 +43,7 @@ async function render() {
                 height: 630px; padding: 0 28px; gap: 34px; justify-content: center }
         .intro { margin: 0 }
         h1 { font-size: 106px }
-        .intro p { font-size: 44px; line-height: 1.3; max-width: none; white-space: pre-line; text-wrap: balance }
+        .intro p { font-size: ${slug ? 44 : 39}px; line-height: 1.3; max-width: none; white-space: pre-line; text-wrap: balance }
         .terminal { width: 100%; border-radius: 12px }
         .command { font-size: 23px; padding: 24px; border: 0 }
         .command code { text-wrap: nowrap }

@@ -1,11 +1,17 @@
 ---
 name: cli-uploader
-description: Use cli-uploader to validate, upload, schedule, or check local videos and Shorts on YouTube and Facebook Pages, publish Instagram Reels, or prepare a Facebook profile post for manual sharing. YouTube supports custom thumbnails and SRT or WebVTT captions. Use for publishing requests and upload troubleshooting. Rendering a video alone does not imply publishing it.
+description: Use cli-uploader to validate, upload, schedule, or check local videos and Shorts on YouTube and Facebook Pages, publish Instagram Reels, send TikTok inbox drafts, or prepare a Facebook profile post for manual sharing. YouTube supports custom thumbnails and SRT or WebVTT captions. Use for publishing requests and upload troubleshooting. Rendering a video alone does not imply publishing it.
 ---
 
 # CLI Uploader
 
 Use the local `cli-uploader` executable. If it isn't on PATH, check `~/.local/bin/cli-uploader`. Use `upload --help` for flags. YouTube is the default. Always confirm the destination and publication settings before sending media. Never display credentials or request secrets in chat. For setup, see [the installation and sign-in guide](https://anwar.bd/cli-uploader/youtube/).
+
+## TikTok drafts
+
+- Follow the [TikTok setup guide](https://anwar.bd/cli-uploader/tiktok/). Use `auth tiktok -a ALIAS --client-secrets PATH` with the developer’s own private TikTok desktop app JSON. Let the user complete sign-in. Verify the TikTok account ID and display name with `doctor -a ALIAS --online --json`.
+- Preview with `cli-uploader upload VIDEO -p tiktok -a ALIAS --dry-run --json`. After authorization to transfer this file to this account, replace `--dry-run` with `--expect-sha256 HASH` from `data.video.sha256`. Omit metadata, captions, visibility and scheduling flags. Give suggested caption text separately.
+- Report an inbox handoff. Check `status PUBLISH_ID -a ALIAS --json` using `data.publishId`. The user must open the TikTok inbox notification to edit and post. Only `PUBLISH_COMPLETE` confirms publication. On interruption or duplicate, recover the publish ID from history and inspect status before any further transfer. Never send another copy automatically.
 
 ## Instagram Reels
 
