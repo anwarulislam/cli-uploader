@@ -213,7 +213,7 @@ Serve the contents of `website/` under `/cli-uploader/` after generating the dow
 
 ### Publish to anwar.bd
 
-With Wrangler authenticated for the anwar.bd zone, stage the site from the release tag and fetch its exact downloads. For a site-only update, archive the reviewed website commit instead of the tag and keep the downloads from the current release. Check that the versions match. Move any previous `dist/site` aside first. Run from the repository root.
+With Wrangler authenticated for the anwar.bd zone, stage the reviewed website commit and fetch the current release's exact downloads. Check that the versions match. Keep `_redirects` at the root of the Worker assets so Cloudflare applies the permanent redirects. Move any previous `dist/site` aside first. Run from the repository root.
 
 ```sh
 set -e
@@ -221,7 +221,10 @@ tag=$(gh release view --json tagName --jq .tagName)
 git fetch origin "refs/tags/$tag:refs/tags/$tag"
 mkdir -p dist
 mkdir dist/site
-git archive --prefix=cli-uploader/ "$tag:website" | tar -xf - -C dist/site
+python3 tools/check_site.py
+git archive --prefix=cli-uploader/ HEAD:website | tar -xf - -C dist/site
+grep -Fq "<span class=\"version\">$tag</span>" dist/site/cli-uploader/index.html
+mv dist/site/cli-uploader/_redirects dist/site/_redirects
 gh release download "$tag" --dir dist/site/cli-uploader/downloads
 (cd dist/site/cli-uploader/downloads && shasum -a 256 -c SHA256SUMS.txt)
 wrangler deploy --dry-run

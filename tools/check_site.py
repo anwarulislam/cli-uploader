@@ -2,7 +2,7 @@
 import json
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urldefrag, urljoin
+from urllib.parse import urldefrag, urljoin, urlsplit
 from xml.etree import ElementTree
 
 root = Path(__file__).resolve().parents[1] / 'website'
@@ -55,9 +55,14 @@ pages = {base + p.relative_to(root).as_posix().removesuffix('index.html'): Page(
 locations = [loc.text for loc in ElementTree.parse(root / 'sitemap.xml').iterfind(
     '{http://www.sitemaps.org/schemas/sitemap/0.9}url/{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
 assert sorted(locations) == sorted(pages), locations
+redirects = [line.split() for line in (root / '_redirects').read_text().splitlines()
+             if line.strip() and not line.lstrip().startswith('#')]
 assert len({page.title for page in pages.values()}) == len(pages)
 assert len({page.meta['description'] for page in pages.values()}) == len(pages)
 for url, page in pages.items():
+    path = urlsplit(url).path
+    for alias in (path.rstrip('/'), path + 'index.html'):
+        assert [alias, path, '301'] in redirects, alias
     assert page.h1 == 1 and page.title.strip() and page.meta['description'], url
     assert page.meta['canonical'] == page.meta['og:url'] == url, url
     assert 'noindex' not in page.meta.get('robots', '').lower(), url
@@ -73,4 +78,4 @@ for url, page in pages.items():
         if dest.startswith(base) and not dest.startswith(base + 'downloads/'):
             assert dest in pages, (url, link)
             assert not anchor or anchor in pages[dest].ids, (url, link)
-print(f'Checked {len(pages)} canonical pages, metadata, sitemap and internal links.')
+print(f'Checked {len(pages)} canonical pages, redirects, metadata, sitemap and internal links.')
