@@ -831,6 +831,12 @@ footer .brand {
   }
 }
 @media (max-width: 360px) {
+  .intro .actions {
+    gap: 8px;
+  }
+  .intro .actions a {
+    padding-inline: 12px;
+  }
   .version {
     display: none;
   }
@@ -843,6 +849,40 @@ footer .brand {
   }
   .choices select {
     flex: auto;
+  }
+}
+
+.prompt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+.prompt-actions select,
+#copy-setup {
+  font: 500 14px var(--mono);
+  height: 46px;
+  min-width: 215px;
+}
+#agent-setup details {
+  padding-bottom: 0;
+}
+#agent-setup summary {
+  font: 500 14px var(--mono);
+}
+#setup-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 18px;
+  margin-top: 16px;
+  font: 500 14px/1.7 var(--mono);
+}
+@media (max-width: 520px) {
+  .prompt-actions > * {
+    width: 100%;
   }
 }
 

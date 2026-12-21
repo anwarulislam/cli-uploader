@@ -44,6 +44,7 @@
     <link rel="preload" href="../fonts/plex.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="../fonts/manrope.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="../style.css" />
+    <script defer src="../setup-prompts.js"></script>
     <script defer src="../site.js"></script>
   </head>
   <body id="top">
@@ -87,6 +88,7 @@
         </div>
         <aside aria-label="Documentation sections">
           <strong>On this page</strong>
+          <a href="#agent-setup">Agent setup</a>
           <a href="#instagram">Connect Instagram</a>
           <a href="#reels">Publish a Reel</a>
           <strong>Upload guides</strong>
@@ -99,6 +101,19 @@
           <a href="../#recovery">Troubleshooting</a>
         </aside>
         <article>
+          <section id="agent-setup" data-platform="instagram">
+            <h2>Set up with an AI agent</h2>
+            <p>Copy the prompt and paste it into an agent with browser and terminal access on this computer.
+              It can install the CLI, configure API access and verify your account.</p>
+            <div class="prompt-actions">
+              <button class="btn" id="copy-setup" type="button"><svg aria-hidden="true"><use href="#copy" /></svg>Copy setup prompt</button>
+            </div>
+            <p class="small">Handle sign-in and approvals directly with the platform. Never paste secrets into chat.</p>
+            <details>
+              <summary>Review prompt</summary>
+              <div id="setup-text"></div>
+            </details>
+          </section>
           <section id="instagram">
             <h2>Connect Instagram</h2>
             <p>

@@ -6,6 +6,8 @@ A standalone Go CLI for publishing videos to YouTube, Facebook Pages and Instagr
 
 ## Install
 
+For help connecting an account, [copy a setup prompt](https://anwar.bd/cli-uploader/#agent-setup) for one platform or all four. Paste it into an agent with browser and terminal access on this computer. Complete sign-in and approvals in the provider's own interface. Keep credentials out of chat.
+
 ### Homebrew on macOS and Linux
 
 ```sh
@@ -234,12 +236,13 @@ For a local build, from a clean checkout run `python3 tools/release.py` with Pyt
 
 Serve the contents of `website/` under `/cli-uploader/` after generating the downloads. The page uses relative URLs. Keep that trailing slash or redirect to it. Download artifacts are generated locally and excluded from Git. There is no automatic deployment.
 
-### Refresh social previews
+### Test setup prompts and refresh social previews
 
 After changing the homepage or guide headings, regenerate the five 1200 × 630 cards from the local pages. Set `CHROME_PATH` to your Chrome executable and run these commands from the repository root with Node.js and npm installed.
 
 ```sh
 npm install --prefix dist/cards playwright-core@1.66.1
+NODE_PATH="$PWD/dist/cards/node_modules" node tools/test_setup_prompts.cjs
 NODE_PATH="$PWD/dist/cards/node_modules" node tools/render_cards.cjs
 python3 tools/check_site.py
 ```

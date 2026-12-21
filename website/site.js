@@ -104,16 +104,26 @@ all("article pre").forEach((pre) => {
   pre.append(btn);
   bindCopy(btn, code);
 });
-function bindCopy(btn, code) {
+function bindCopy(btn, code, success = "✓") {
   const icon = btn.innerHTML;
   let timer;
-  btn.addEventListener("click", async () => {
+  function reset() {
     clearTimeout(timer);
+    btn.innerHTML = icon;
+    $("#notice").textContent = "";
+  }
+  btn.addEventListener("click", async () => {
+    reset();
+    const text = code.textContent;
     try {
-      await navigator.clipboard.writeText(code.textContent);
-      btn.textContent = "✓";
+      await navigator.clipboard.writeText(text);
+      if (text !== code.textContent) return;
+      btn.textContent = success;
       $("#notice").textContent = "Copied to clipboard";
     } catch {
+      if (text !== code.textContent) return;
+      const details = code.closest("details");
+      if (details) details.open = true;
       const range = document.createRange();
       range.selectNodeContents(code);
       const selection = getSelection();
@@ -122,12 +132,11 @@ function bindCopy(btn, code) {
       btn.textContent = /Mac/.test(navigator.userAgent) ? "⌘C" : "^C";
       $("#notice").textContent = "Text selected. Use your copy shortcut.";
     }
-    timer = setTimeout(() => {
-      btn.innerHTML = icon;
-      $("#notice").textContent = "";
-    }, 1800);
+    timer = setTimeout(reset, 1800);
   });
+  return reset;
 }
+
 const links = Array.from(all('aside a[href^="#"]'));
 const jump = $(".jump select");
 all("aside a").forEach((link) => jump.add(new Option(link.textContent, link.getAttribute("href"))));
@@ -219,3 +228,22 @@ if ($("#full-output")) {
 all("article pre code").forEach((code) => {
   if (code.id !== "install-code") highlight(code, code.textContent, code.textContent.startsWith("{"));
 });
+
+const setup = $("#agent-setup");
+if (setup) {
+  const select = $("#setup-platform");
+  const promptText = $("#setup-text");
+  const reset = bindCopy($("#copy-setup"), promptText, "✓ Prompt copied");
+  promptText.textContent = setupPrompt(setup.dataset.platform);
+  if (select) {
+    for (const [value, guide] of Object.entries(setupGuides)) {
+      select.add(new Option(guide.name, value));
+    }
+    select.add(new Option("All four platforms", "all"));
+    select.value = setup.dataset.platform;
+    select.addEventListener("change", () => {
+      reset();
+      promptText.textContent = setupPrompt(select.value);
+    });
+  }
+}

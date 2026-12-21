@@ -46,6 +46,7 @@
     <link rel="preload" href="./fonts/plex.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./fonts/manrope.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="./style.css" />
+    <script defer src="./setup-prompts.js"></script>
     <script defer src="./site.js"></script>
   </head>
   <body id="top">
@@ -87,7 +88,7 @@
               <a class="btn" href="#install"
                 ><svg><use href="#download" /></svg>Install</a
               >
-              <a class="secondary" href="#usage">Quick start <span aria-hidden="true">→</span></a>
+              <a class="secondary" href="#agent-setup">Set up with AI <span aria-hidden="true">→</span></a>
             </div>
           </div>
           <section class="terminal" aria-label="Terminal examples">
@@ -158,6 +159,7 @@
         </div>
         <aside aria-label="Documentation sections">
           <strong>On this page</strong>
+          <a href="#agent-setup">Agent setup</a>
           <a href="#install">Installation</a>
           <a href="#usage">First preview</a>
           <a href="#agents">AI agent skill</a>
@@ -170,6 +172,20 @@
           <a href="./tiktok/">TikTok drafts</a>
         </aside>
         <article>
+          <section id="agent-setup" data-platform="youtube">
+            <h2>Set up with an AI agent</h2>
+            <p>Choose a platform, copy the prompt and paste it into an agent with browser and terminal access on this computer.
+              It can install the CLI, configure API access and verify your account.</p>
+            <div class="prompt-actions">
+              <select id="setup-platform" aria-label="Platform to set up"></select>
+              <button class="btn" id="copy-setup" type="button"><svg aria-hidden="true"><use href="#copy" /></svg>Copy setup prompt</button>
+            </div>
+            <p class="small">Handle sign-in and approvals directly with the platform. Never paste secrets into chat.</p>
+            <details>
+              <summary>Review prompt</summary>
+              <div id="setup-text"></div>
+            </details>
+          </section>
           <section id="install">
             <h2>Install cli-uploader</h2>
             <p>
@@ -282,7 +298,7 @@ cli-uploader --version</code></pre>
           <section id="agents">
             <h2>AI agent skill</h2>
             <p>
-              Install the CLI and connect <a href="./youtube/#auth">YouTube</a>, a
+              <a href="#agent-setup">Let an agent set up your account</a> or install the CLI and connect <a href="./youtube/#auth">YouTube</a>, a
               <a href="./facebook-pages/#facebook">Facebook Page</a>, <a href="./instagram-reels/#instagram">Instagram</a> or <a href="./tiktok/#tiktok">TikTok</a>.
               Then choose your agent.
               The built-in installer works offline.
