@@ -211,6 +211,18 @@ For a local build, from a clean checkout run `python3 tools/release.py` with Pyt
 
 Serve the contents of `website/` under `/cli-uploader/` after generating the downloads. The page uses relative URLs. Keep that trailing slash or redirect to it. Download artifacts are generated locally and excluded from Git. There is no automatic deployment.
 
+### Refresh social previews
+
+After changing the homepage or guide headings, regenerate the four 1200 × 630 cards from the local pages. Set `CHROME_PATH` to your Chrome executable and run these commands from the repository root with Node.js and npm installed.
+
+```sh
+npm install --prefix dist/cards playwright-core@1.66.1
+NODE_PATH="$PWD/dist/cards/node_modules" node tools/render_cards.cjs
+python3 tools/check_site.py
+```
+
+Review the generated PNGs and commit them with the metadata changes. When replacing a cached image, update the version query in both `og:image` and `twitter:image`.
+
 ### Publish to anwar.bd
 
 With Wrangler authenticated for the anwar.bd zone, stage the reviewed website commit and fetch the current release's exact downloads. Check that the versions match. Keep `_redirects` at the root of the Worker assets so Cloudflare applies the permanent redirects. Move any previous `dist/site` aside first. Run from the repository root.

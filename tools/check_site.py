@@ -1,5 +1,6 @@
 """Check the static documentation as a crawler would, without running JavaScript."""
 import json
+import struct
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urldefrag, urljoin, urlsplit
@@ -66,7 +67,19 @@ for url, page in pages.items():
     assert page.h1 == 1 and page.title.strip() and page.meta['description'], url
     assert page.meta['canonical'] == page.meta['og:url'] == url, url
     assert 'noindex' not in page.meta.get('robots', '').lower(), url
-    assert (root / page.meta['og:image'].removeprefix(base)).is_file(), url
+    assert page.meta['og:site_name'] == 'cli-uploader', url
+    assert page.meta['twitter:card'] == 'summary_large_image', url
+    assert page.title == page.meta['og:title'] and len(page.title) <= 60, url
+    assert page.meta['description'] == page.meta['og:description'] and len(page.meta['description']) <= 125, url
+    for field in ('title', 'description', 'image', 'image:alt'):
+        assert page.meta['twitter:' + field] == page.meta['og:' + field] != '', (url, field)
+    image_url = page.meta['og:image'].split('?', 1)[0]
+    assert image_url == url + 'preview.png', url
+    with (root / image_url.removeprefix(base)).open('rb') as image:
+        header = image.read(24)
+    assert header.startswith(b'\x89PNG\r\n\x1a\n'), image_url
+    dimensions = (int(page.meta['og:image:width']), int(page.meta['og:image:height']))
+    assert struct.unpack('>II', header[16:24]) == dimensions == (1200, 630), image_url
     schema = json.loads(page.schema)
     if url == base:
         assert schema['url'] == url
