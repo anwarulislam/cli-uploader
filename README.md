@@ -25,7 +25,7 @@ scoop install anwarulislam/cli-uploader
 
 Add the bucket once. Upgrade with `scoop update cli-uploader`.
 
-### Go 1.26 or newer
+### Go 1.26.12 or newer
 
 ```sh
 go install github.com/anwarulislam/cli-uploader@latest
